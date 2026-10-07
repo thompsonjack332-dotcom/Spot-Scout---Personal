@@ -1,1 +1,3 @@
-# WVU-CS330-Team4 Maverick
+# WVU-CS330-Team4 
+
+Maverick Jacks
