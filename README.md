@@ -2,3 +2,4 @@
 
 Lilly White - CS 330 Team 4
 Jack Thompson
+Clay Bittner
