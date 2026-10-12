@@ -6,5 +6,5 @@ Jack Thompson
 Clay Bittner
 Nathan Dursa
 Adriana Bond
-
+John Jarman
 # Hello, World! - Logan
