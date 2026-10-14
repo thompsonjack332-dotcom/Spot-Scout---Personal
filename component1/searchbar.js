@@ -3,7 +3,7 @@
 *
 * 
 */
-function SearchBar(enteredLocation, user, addNewLocation = false) {
+function SearchBar(enteredLocation, user) {
     const requestedLocation = enteredLocation.trim();
 
     // Check if the user entered a location
@@ -13,7 +13,8 @@ function SearchBar(enteredLocation, user, addNewLocation = false) {
     }
 
     // Handle adding a new location
-    if (addNewLocation) {
+    if (addNewLocation = true) {
+        //AddUserSpot handled by component2
         const newLocation = AddUserSpot(requestedLocation);
 
         console.log("New location added:", newLocation);
