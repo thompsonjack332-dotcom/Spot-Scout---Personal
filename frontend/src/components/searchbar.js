@@ -3,7 +3,13 @@
 *
 * 
 */
-function SearchBar(enteredLocation, user) {
+export function SearchBar(
+    enteredLocation,
+    user,
+    addNewLocation,
+    AddUserSpot,
+    findParkingSpots
+) {
     const requestedLocation = enteredLocation.trim();
 
     // Check if the user entered a location
@@ -13,7 +19,7 @@ function SearchBar(enteredLocation, user) {
     }
 
     // Handle adding a new location
-    if (addNewLocation = true) {
+    if (addNewLocation == true) {
         //AddUserSpot handled by component2
         const newLocation = AddUserSpot(requestedLocation);
 

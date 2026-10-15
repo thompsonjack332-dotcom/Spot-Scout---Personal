@@ -158,7 +158,7 @@ export class UserSpot {
     const { parkingSearch, ui } = services;
 
     // Get spot details from the parking search service
-    let spot = null;
+    let spot;
     try {
       spot = await parkingSearch.getSpot(spotID);
     } catch {
