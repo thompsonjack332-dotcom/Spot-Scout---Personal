@@ -1,12 +1,9 @@
-import React from 'react';
+import MainPage from "./pages/mainPage";
 
 function App() {
-  return (
-    <div style={{ textAlign: 'center', marginTop: '50px' }}>
-      <h1>CS330 Project Baseline</h1>
-      <p>Your Vite + React app is running correctly!</p>
-    </div>
-  );
+  return <MainPage />;
 }
 
 export default App;
+//this code was made using AI and Maverick looked over it to make sure there were no errors
+//or bug
