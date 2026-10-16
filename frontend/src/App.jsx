@@ -1,11 +1,9 @@
-import FrontCover from './components/FrontCover';
+import MainPage from "./pages/mainPage";
 
 function App() {
-  return (
-    <div style={{ textAlign: 'center', marginTop: '50px' }}>
-      <FrontCover />
-    </div>
-  );
+  return <MainPage />;
 }
 
 export default App;
+//this code was made using AI and Maverick looked over it to make sure there were no errors
+//or bug
