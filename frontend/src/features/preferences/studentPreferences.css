@@ -1,0 +1,263 @@
+.preferences-page {
+  max-width: 850px;
+  margin: 40px auto;
+  padding: 0 24px 48px;
+  color: #172033;
+  font-family: Arial, sans-serif;
+}
+
+.preferences-header {
+  padding: 32px;
+  margin-bottom: 24px;
+  color: white;
+  background: #17365a;
+  border-radius: 14px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #b9d4f4;
+}
+
+.preferences-header h1 {
+  margin: 10px 0;
+  font-size: 30px;
+}
+
+.preferences-header p:last-child {
+  margin-bottom: 0;
+  line-height: 1.6;
+  color: #e0eaf6;
+}
+
+.preferences-card {
+  padding: 26px;
+  margin-bottom: 20px;
+  background: white;
+  border: 1px solid #e0e5ed;
+  border-radius: 12px;
+}
+
+.preferences-card h2 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.section-description {
+  margin: 0 0 22px;
+  color: #687386;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.form-field:last-child {
+  margin-bottom: 0;
+}
+
+.form-field label,
+.add-favorite label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.form-field input,
+.form-field select,
+.add-favorite select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: #172033;
+  background: #fff;
+  border: 1px solid #cbd3df;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.add-favorite select:focus {
+  outline: 2px solid #8cbaff;
+  outline-offset: 1px;
+}
+
+.form-field small,
+.favorite-list small {
+  color: #687386;
+  font-size: 12px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.favorite-count {
+  padding: 6px 10px;
+  background: #edf3fb;
+  border-radius: 20px;
+  color: #244c7a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.empty-state {
+  padding: 20px;
+  text-align: center;
+  color: #687386;
+  background: #f7f9fc;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.favorite-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+.favorite-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e8ecf2;
+}
+
+.favorite-list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-favorite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.add-favorite-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.add-favorite-controls select {
+  flex: 1;
+  min-width: 0;
+}
+
+.preferences-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary-button,
+.secondary-button,
+.remove-button {
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.primary-button {
+  color: white;
+  background: #1b4d80;
+  border: 1px solid #1b4d80;
+}
+
+.primary-button:hover {
+  background: #12375d;
+}
+
+.secondary-button {
+  color: #244c7a;
+  background: white;
+  border: 1px solid #b8c7d9;
+}
+
+.secondary-button:hover {
+  background: #f0f5fb;
+}
+
+.remove-button {
+  min-height: 34px;
+  padding: 6px 10px;
+  color: #a62e37;
+  background: white;
+  border: 1px solid #e4b8bb;
+}
+
+.remove-button:hover {
+  background: #fff1f1;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.preferences-alert {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.preferences-alert.error {
+  color: #912b32;
+  background: #fff0f0;
+  border: 1px solid #f0c7ca;
+}
+
+.preferences-alert.success {
+  color: #21633e;
+  background: #edf9f0;
+  border: 1px solid #c4e8ce;
+}
+
+@media (max-width: 600px) {
+  .preferences-page {
+    margin-top: 20px;
+    padding: 0 14px 32px;
+  }
+
+  .preferences-header,
+  .preferences-card {
+    padding: 20px;
+  }
+
+  .preferences-header h1 {
+    font-size: 25px;
+  }
+
+  .preferences-actions {
+    flex-direction: column;
+  }
+
+  .preferences-actions button {
+    width: 100%;
+  }
+
+  .add-favorite-controls {
+    align-items: stretch;
+  }
+}
