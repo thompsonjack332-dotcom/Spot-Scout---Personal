@@ -1,8 +1,12 @@
 # WVU-CS330-Team4
 
-Lilly White – CS 330 Team 4
+Maverick Jacks
+Lilly White - CS 330 Team 4
 Jack Thompson
 Clay Bittner
+Nathan Dursa
+Adriana Bond
+John Jarman
 
 ## Running Locally
 
@@ -13,5 +17,6 @@ Follow these steps to set up and run the frontend application locally:
 
 ### Steps
 1. Navigate to the frontend directory:
-   ```bash
+```bash
    cd frontend
+```
