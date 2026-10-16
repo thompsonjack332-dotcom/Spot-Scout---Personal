@@ -7,4 +7,16 @@ Clay Bittner
 Nathan Dursa
 Adriana Bond
 John Jarman
-# Hello, World! - Logan
+
+## Running Locally
+
+Follow these steps to set up and run the frontend application locally:
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v18 or higher recommended) and `npm`
+
+### Steps
+1. Navigate to the frontend directory:
+```bash
+   cd frontend
+```
