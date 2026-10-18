@@ -132,7 +132,6 @@ function ValidateInputFormat(credentials) {
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
     if (!emailPattern.test(credentials.username)) {
         return false;
     }
@@ -272,4 +271,9 @@ function Main() {
     }
 }
 
-Main();
+module.exports = {
+  LoginSystem,
+  RegisterUser,
+  ValidateSession,
+  LogoutUser
+};

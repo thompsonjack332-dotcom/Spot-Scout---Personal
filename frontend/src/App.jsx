@@ -1,9 +1,17 @@
-import FrontCover from './components/FrontCover';
+import { useState } from "react";
+import Login from "./components/Login";
 
 function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  if (!loggedIn) {
+    return <Login onLogin={() => setLoggedIn(true)} />;
+  }
+
   return (
-    <div style={{ textAlign: 'center', marginTop: '50px' }}>
-      <FrontCover />
+    <div>
+      <h1>Morgantown Parking App</h1>
+      <p>You have successfully logged in!</p>
     </div>
   );
 }
