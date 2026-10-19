@@ -1,0 +1,226 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.main-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f6f8;
+  color: #243247;
+  font-family: Arial, sans-serif;
+}
+
+.top-bar {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 28px;
+  background: white;
+  border-bottom: 1px solid #dce2e8;
+}
+
+.logo {
+  margin: 0;
+  color: #2457a7;
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.top-navigation {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-item {
+  padding: 10px 0;
+  color: #667386;
+  font-size: 14px;
+}
+
+.nav-item.active {
+  color: #2457a7;
+  font-weight: bold;
+  border-bottom: 2px solid #2457a7;
+}
+
+.main-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 18px;
+  padding: 20px;
+}
+
+.map-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-container {
+  width: 100%;
+  max-width: 520px;
+}
+
+.search-container input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid #d5dce5;
+  border-radius: 10px;
+
+  /* Keep the input readable in both light and dark modes */
+  background-color: #ffffff;
+  color: #243247;
+  caret-color: #243247;
+  font-size: 15px;
+  outline-color: #3975c6;
+}
+
+.map-placeholder {
+  width: 100%;
+  height: 60vh;
+  min-height: 360px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d5dce5;
+  border-radius: 12px;
+}
+
+/* Make Leaflet fill the map box */
+.map-placeholder .leaflet-container {
+  width: 100%;
+  height: 100%;
+}
+
+.map-label {
+  padding: 28px;
+  text-align: center;
+  border: 1px solid #d9e0d7;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 90%);
+}
+
+.map-icon {
+  color: #3975c6;
+  font-size: 36px;
+}
+
+.map-label h2 {
+  margin: 8px 0;
+  font-size: 24px;
+}
+
+.map-label p {
+  margin: 0;
+  color: #667386;
+  font-size: 14px;
+}
+
+.bottom-controls {
+  display: flex;
+  justify-content: flex-start;
+  padding: 14px 0;
+}
+
+.share-button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2457a7;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.saved-panel {
+  padding: 22px 18px;
+  border: 1px solid #dce2e8;
+  border-radius: 12px;
+  background: white;
+}
+
+.saved-panel h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.saved-description {
+  color: #667386;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.saved-placeholder {
+  margin-top: 26px;
+  padding: 24px 10px;
+  border: 1px dashed #cbd4df;
+  border-radius: 10px;
+  text-align: center;
+  color: #667386;
+  font-size: 14px;
+}
+
+.saved-icon {
+  font-size: 32px;
+}
+
+@media (max-width: 850px) {
+  .top-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .top-navigation {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-panel {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 500px) {
+  .top-bar {
+    padding: 16px;
+  }
+
+  .main-layout {
+    padding: 12px;
+  }
+
+  
+/* The area that contains the interactive Leaflet map */
+.map-placeholder {
+  width: 100%;
+  height: 60vh;
+  min-height: 360px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #d5dce5;
+  border-radius: 12px;
+}
+
+/* Leaflet needs an explicit height to display correctly */
+.parking-map {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+}
+
+}
+/*
+this code was made using AI and Maverick looked over it to make sure there were no errors
+or bugs
+*/
