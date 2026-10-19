@@ -1,4 +1,4 @@
-
+import ParkingMap from "../components/parkingMap";
 import "./mainPage.css";
 
 function MainPage() {
@@ -24,11 +24,7 @@ function MainPage() {
           </div>
 
           <div className="map-placeholder">
-            <div className="map-label">
-              <span className="map-icon">⌖</span>
-              <h2>Map View</h2>
-              <p>Your parking map will appear here.</p>
-            </div>
+            <ParkingMap />
           </div>
 
           <div className="bottom-controls">
