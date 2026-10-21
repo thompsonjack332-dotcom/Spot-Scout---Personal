@@ -74,7 +74,14 @@
   max-width: 520px;
 }
 
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
 .search-container input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   padding: 14px 18px;
   border: 1px solid #d5dce5;
@@ -86,6 +93,30 @@
   caret-color: #243247;
   font-size: 15px;
   outline-color: #3975c6;
+}
+
+.search-button {
+  flex-shrink: 0;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: #2457a7;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.search-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.search-message {
+  margin: 6px 0 0;
+  color: #b03a2e;
+  font-size: 14px;
+  text-align: left;
 }
 
 .map-placeholder {
@@ -160,6 +191,37 @@
   /* The global h2 color turns near-white in dark mode, but this panel stays white */
   color: #243247;
   font-size: 20px;
+}
+
+.nearest-lots {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #dce2e8;
+}
+
+.nearest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.nearest-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  color: #667386;
+  font-size: 13px;
+}
+
+.nearest-item + .nearest-item {
+  border-top: 1px solid #edf1f5;
+}
+
+.nearest-item strong {
+  color: #243247;
+  font-size: 14px;
 }
 
 .saved-description {
