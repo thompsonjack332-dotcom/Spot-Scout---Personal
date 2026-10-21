@@ -1,5 +1,6 @@
 import ParkingMap from "../components/parkingMap";
 import "./mainPage.css";
+import { NavLink } from "react-router-dom";
 
 function MainPage() {
   return (
@@ -8,9 +9,26 @@ function MainPage() {
         <h1 className="logo">Spot Scout</h1>
 
         <nav className="top-navigation" aria-label="Main navigation">
-          <span className="nav-item active">Main Page</span>
-          <span className="nav-item">User Profile</span>
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `nav-item ${isActive ? "active" : ""}`
+            }
+          >
+          Main Page
+          </NavLink>
+
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `nav-item ${isActive ? "active" : ""}`
+            }
+          >
+          User Profile
+          </NavLink>
         </nav>
+
       </header>
 
       <section className="main-layout">

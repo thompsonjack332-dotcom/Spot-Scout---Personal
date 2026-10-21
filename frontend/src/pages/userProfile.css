@@ -1,0 +1,157 @@
+
+.profile-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f6f8;
+  color: #243247;
+  font-family: Arial, sans-serif;
+}
+
+.profile-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 35px 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.profile-heading h2 {
+  margin: 0;
+  font-size: 28px;
+  color: #2457a7;
+}
+
+.profile-picture {
+  width: 105px;
+  height: 105px;
+  border: 2px solid #2457a7;
+  border-radius: 50%;
+  background: #e4eaf3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2457a7;
+  font-size: 42px;
+  font-weight: bold;
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.profile-field label {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.profile-value,
+.profile-theme-select {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #d5dce5;
+  border-radius: 10px;
+  background: white;
+  color: #243247;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.profile-theme-select {
+  cursor: pointer;
+}
+
+.profile-bottom {
+  margin-top: auto;
+  padding-top: 35px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.preferences-button {
+  display: inline-block;
+  padding: 14px 24px;
+  border-radius: 8px;
+  background: #2457a7;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.preferences-button:hover {
+  background: #194682;
+}
+
+/* Dark mode preview for the profile page */
+.profile-page.dark {
+  background: #17212e;
+  color: #f0f4f8;
+}
+
+.profile-page.dark .top-bar {
+  background: #222e3c;
+  border-color: #3e4b5d;
+}
+
+.profile-page.dark .logo,
+.profile-page.dark .profile-heading h2,
+.profile-page.dark .nav-item.active {
+  color: #91baff;
+}
+
+.profile-page.dark .nav-item {
+  color: #cbd6e3;
+}
+
+.profile-page.dark .profile-value,
+.profile-page.dark .profile-theme-select {
+  background: #293748;
+  color: #f0f4f8;
+  border-color: #536174;
+}
+
+.profile-page.dark .profile-picture {
+  background: #293748;
+  color: #91baff;
+  border-color: #91baff;
+}
+
+@media (max-width: 600px) {
+  .profile-content {
+    padding: 22px 16px;
+  }
+
+  .profile-picture {
+    width: 75px;
+    height: 75px;
+    font-size: 30px;
+  }
+
+  .profile-heading h2 {
+    font-size: 23px;
+  }
+}
+/*
+this code was made using AI and Maverick looked over it to make sure there were no errors
+or bugs
+*/
