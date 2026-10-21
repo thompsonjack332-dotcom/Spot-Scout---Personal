@@ -1,9 +1,30 @@
 
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { useEffect } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  CircleMarker,
+  useMap,
+} from "react-leaflet";
 import { parkingLots } from "../data/parkingLots";
 import "leaflet/dist/leaflet.css";
 
-function ParkingMap() {
+// Moves the map to the searched place whenever a new search result comes in
+function FlyToSearchResult({ searchResult }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (searchResult) {
+      map.flyTo([searchResult.lat, searchResult.lng], 16);
+    }
+  }, [map, searchResult]);
+
+  return null;
+}
+
+function ParkingMap({ searchResult }) {
   return (
     <MapContainer
       center={[39.635, -79.956]}
@@ -35,6 +56,23 @@ function ParkingMap() {
           </Popup>
         </Marker>
       ))}
+
+      {/* A circle keeps the searched place visually separate from the parking lot pins */}
+      {searchResult && (
+        <CircleMarker
+          center={[searchResult.lat, searchResult.lng]}
+          radius={10}
+          pathOptions={{ color: "#c0392b", fillColor: "#e74c3c", fillOpacity: 0.8 }}
+        >
+          <Popup>
+            <strong>Searched location</strong>
+            <br />
+            {searchResult.name}
+          </Popup>
+        </CircleMarker>
+      )}
+
+      <FlyToSearchResult searchResult={searchResult} />
     </MapContainer>
   );
 }
