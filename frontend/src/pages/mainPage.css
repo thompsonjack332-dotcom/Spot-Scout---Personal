@@ -37,9 +37,8 @@
 }
 
 .nav-item {
-  padding: 10px 0;
-  color: #667386;
-  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .nav-item.active {
