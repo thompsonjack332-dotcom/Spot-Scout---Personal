@@ -1,29 +1,7 @@
 
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { parkingLots } from "../data/parkingLots";
 import "leaflet/dist/leaflet.css";
-
-// Sample parking locations around WVU in Morgantown.
-// These are demonstration markers, not verified parking availability.
-const parkingSpots = [
-  {
-    id: 1,
-    name: "Sample Parking Spot 1",
-    position: [39.634, -79.954],
-    price: "$5 per hour",
-  },
-  {
-    id: 2,
-    name: "Sample Parking Spot 2",
-    position: [39.637, -79.962],
-    price: "$8 per hour",
-  },
-  {
-    id: 3,
-    name: "Sample Parking Spot 3",
-    position: [39.629, -79.951],
-    price: "Free",
-  },
-];
 
 function ParkingMap() {
   return (
@@ -38,12 +16,22 @@ function ParkingMap() {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      {parkingSpots.map((spot) => (
-        <Marker key={spot.id} position={spot.position}>
-          <Popup>
-            <strong>{spot.name}</strong>
-            <br />
-            Price: {spot.price}
+      {parkingLots.map((lot) => (
+        <Marker
+          key={lot.id}
+          position={[lot.lat, lot.lng]}
+        >
+          <Popup
+            closeButton={true}
+            autoClose={true}
+            autoPan={true}
+          >
+            <div>
+              <h3>{lot.name}</h3>
+              <p><strong>Price:</strong> {lot.price}</p>
+              <p><strong>Hours:</strong> {lot.hours}</p>
+              <p><strong>Type:</strong> {lot.type}</p>
+            </div>
           </Popup>
         </Marker>
       ))}
@@ -52,7 +40,3 @@ function ParkingMap() {
 }
 
 export default ParkingMap;
-/*
-this code was made using AI and Maverick looked over it to make sure there were no errors
-or bugs
-*/
