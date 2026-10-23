@@ -1,7 +1,28 @@
 import ParkingMap from "../components/parkingMap";
+import { parkingSpots } from "../components/parkingSpots";
+import AddSpotModal from "../features/userSpot/AddSpotModal.jsx";
+import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
+import "./shareButton.css";
+
+// Placeholder account so the Share a Spot form can be tested before login
+// returns a real user. Once login is wired in, use that user instead.
+// The user needs a userID and a savedLocations array.
+const DEMO_USER = { userID: "demo-user", savedLocations: [] };
 
 function MainPage() {
+  // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
+  const {
+    isOpen,
+    awaitingInput,
+    notice,
+    userSpots,
+    focus,
+    startAddSpot,
+    submit,
+    cancel,
+  } = useAddUserSpot({ user: DEMO_USER, officialSpots: parkingSpots });
+
   return (
     <main className="main-page">
       <header className="top-bar">
@@ -24,13 +45,25 @@ function MainPage() {
           </div>
 
           <div className="map-placeholder">
-            <ParkingMap />
+            <ParkingMap userSpots={userSpots} focus={focus} />
           </div>
 
           <div className="bottom-controls">
-            <button className="share-button" type="button">
+            <button
+              className="share-button"
+              type="button"
+              onClick={startAddSpot}
+              disabled={isOpen}
+            >
               + Share a Spot
             </button>
+
+            {/* Result message shown after the modal closes (spot added, error, ...) */}
+            {!isOpen && notice && (
+              <p role="status" className={`map-notice ${notice.type}`}>
+                {notice.text}
+              </p>
+            )}
           </div>
         </div>
 
@@ -46,6 +79,15 @@ function MainPage() {
           </div>
         </aside>
       </section>
+
+      {isOpen && (
+        <AddSpotModal
+          awaitingInput={awaitingInput}
+          notice={notice}
+          onSubmit={submit}
+          onCancel={cancel}
+        />
+      )}
     </main>
   );
 }
@@ -53,3 +95,4 @@ function MainPage() {
 export default MainPage;
 //this code was made using AI and Maverick looked over it to make sure there were no errors
 //or bug
+// Share a Spot button wired to UserSpot.addUserSpot with help from Claude (Anthropic).

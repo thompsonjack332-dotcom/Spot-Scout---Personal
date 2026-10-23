@@ -1,31 +1,24 @@
-
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { parkingSpots } from "./parkingSpots.js";
 
-// Sample parking locations around WVU in Morgantown.
-// These are demonstration markers, not verified parking availability.
-const parkingSpots = [
-  {
-    id: 1,
-    name: "Sample Parking Spot 1",
-    position: [39.634, -79.954],
-    price: "$5 per hour",
-  },
-  {
-    id: 2,
-    name: "Sample Parking Spot 2",
-    position: [39.637, -79.962],
-    price: "$8 per hour",
-  },
-  {
-    id: 3,
-    name: "Sample Parking Spot 3",
-    position: [39.629, -79.951],
-    price: "Free",
-  },
-];
+// Moves the map to a spot when one is added
+function FlyTo({ target }) {
+  const map = useMap();
 
-function ParkingMap() {
+  useEffect(() => {
+    if (target) {
+      map.flyTo(target, 17);
+    }
+  }, [target, map]);
+
+  return null;
+}
+
+// userSpots: spots added through the Share a Spot form (UserSpot objects)
+// focus: [lat, lng] to fly to after a spot is added
+function ParkingMap({ userSpots = [], focus = null }) {
   return (
     <MapContainer
       center={[39.635, -79.956]}
@@ -38,12 +31,33 @@ function ParkingMap() {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
+      <FlyTo target={focus} />
+
       {parkingSpots.map((spot) => (
         <Marker key={spot.id} position={spot.position}>
           <Popup>
             <strong>{spot.name}</strong>
             <br />
             Price: {spot.price}
+          </Popup>
+        </Marker>
+      ))}
+
+      {/* Spots added by users through the Share a Spot form */}
+      {userSpots.map((spot) => (
+        <Marker key={spot.spotID} position={[spot.location.lat, spot.location.lng]}>
+          <Popup>
+            <strong>{spot.name}</strong>
+            <br />
+            Price: {spot.isFree() ? "Free" : `$${Number(spot.price).toFixed(2)}`}
+            {spot.hours && (
+              <>
+                <br />
+                Hours: {spot.hours}
+              </>
+            )}
+            <br />
+            <em>Added by a user</em>
           </Popup>
         </Marker>
       ))}
@@ -55,4 +69,5 @@ export default ParkingMap;
 /*
 this code was made using AI and Maverick looked over it to make sure there were no errors
 or bugs
+User spot markers added with help from Claude (Anthropic).
 */

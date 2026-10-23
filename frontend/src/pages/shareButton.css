@@ -1,0 +1,14 @@
+/* Makes the "+ Share a Spot" button look and feel clickable */
+
+.share-button {
+  cursor: pointer;
+}
+
+.share-button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.share-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
