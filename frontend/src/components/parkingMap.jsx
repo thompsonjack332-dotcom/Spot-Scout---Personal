@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import {
   MapContainer,
@@ -10,6 +9,19 @@ import {
 } from "react-leaflet";
 import { parkingLots } from "../data/parkingLots";
 import "leaflet/dist/leaflet.css";
+
+// Moves the map to a spot when one is added through the Share a Spot form
+function FlyTo({ target }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (target) {
+      map.flyTo(target, 17);
+    }
+  }, [target, map]);
+
+  return null;
+}
 
 // Moves the map to the searched place whenever a new search result comes in
 function FlyToSearchResult({ searchResult }) {
@@ -24,7 +36,10 @@ function FlyToSearchResult({ searchResult }) {
   return null;
 }
 
-function ParkingMap({ searchResult }) {
+// userSpots: spots added through the Share a Spot form (UserSpot objects)
+// focus: [lat, lng] to fly to after a spot is added
+// searchResult: the place returned by the location search, if any
+function ParkingMap({ userSpots = [], focus = null, searchResult = null }) {
   return (
     <MapContainer
       center={[39.635, -79.956]}
@@ -37,22 +52,38 @@ function ParkingMap({ searchResult }) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
+      <FlyTo target={focus} />
+      <FlyToSearchResult searchResult={searchResult} />
+
+      {/* Official parking lots */}
       {parkingLots.map((lot) => (
-        <Marker
-          key={lot.id}
-          position={[lot.lat, lot.lng]}
-        >
-          <Popup
-            closeButton={true}
-            autoClose={true}
-            autoPan={true}
-          >
+        <Marker key={lot.id} position={[lot.lat, lot.lng]}>
+          <Popup closeButton={true} autoClose={true} autoPan={true}>
             <div>
               <h3>{lot.name}</h3>
               <p><strong>Price:</strong> {lot.price}</p>
               <p><strong>Hours:</strong> {lot.hours}</p>
               <p><strong>Type:</strong> {lot.type}</p>
             </div>
+          </Popup>
+        </Marker>
+      ))}
+
+      {/* Spots added by users through the Share a Spot form */}
+      {userSpots.map((spot) => (
+        <Marker key={spot.spotID} position={[spot.location.lat, spot.location.lng]}>
+          <Popup>
+            <strong>{spot.name}</strong>
+            <br />
+            Price: {spot.isFree() ? "Free" : `$${Number(spot.price).toFixed(2)}`}
+            {spot.hours && (
+              <>
+                <br />
+                Hours: {spot.hours}
+              </>
+            )}
+            <br />
+            <em>Added by a user</em>
           </Popup>
         </Marker>
       ))}
@@ -71,10 +102,13 @@ function ParkingMap({ searchResult }) {
           </Popup>
         </CircleMarker>
       )}
-
-      <FlyToSearchResult searchResult={searchResult} />
     </MapContainer>
   );
 }
 
 export default ParkingMap;
+
+/*
+This code was made using AI and Maverick looked over it to make sure there were
+no errors or bugs. User spot markers and search merge done with help from Claude (Anthropic).
+*/

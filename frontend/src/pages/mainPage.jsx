@@ -1,11 +1,33 @@
 import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import ParkingMap from "../components/parkingMap";
+import { parkingSpots } from "../components/parkingSpots";
 import { parkingLots } from "../data/parkingLots";
 import { searchPlace, findNearestLots } from "../utils/locationSearch";
+import AddSpotModal from "../features/userSpot/AddSpotModal.jsx";
+import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
-import { NavLink } from "react-router-dom";
+import "./shareButton.css";
+
+// Placeholder account so the Share a Spot form can be tested before login
+// returns a real user. Once login is wired in, use that user instead.
+// The user needs a userID and a savedLocations array.
+const DEMO_USER = { userID: "demo-user", savedLocations: [] };
 
 function MainPage() {
+  // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
+  const {
+    isOpen,
+    awaitingInput,
+    notice,
+    userSpots,
+    focus,
+    startAddSpot,
+    submit,
+    cancel,
+  } = useAddUserSpot({ user: DEMO_USER, officialSpots: parkingSpots });
+
+  // Location search state
   const [searchText, setSearchText] = useState("");
   const [searchResult, setSearchResult] = useState(null);
   const [nearestLots, setNearestLots] = useState([]);
@@ -49,23 +71,18 @@ function MainPage() {
           <NavLink
             to="/"
             end
-            className={({ isActive }) =>
-              `nav-item ${isActive ? "active" : ""}`
-            }
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
           >
-          Main Page
+            Main Page
           </NavLink>
 
           <NavLink
             to="/profile"
-            className={({ isActive }) =>
-              `nav-item ${isActive ? "active" : ""}`
-            }
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
           >
-          User Profile
+            User Profile
           </NavLink>
         </nav>
-
       </header>
 
       <section className="main-layout">
@@ -92,13 +109,25 @@ function MainPage() {
           </form>
 
           <div className="map-placeholder">
-            <ParkingMap searchResult={searchResult} />
+            <ParkingMap userSpots={userSpots} focus={focus} searchResult={searchResult} />
           </div>
 
           <div className="bottom-controls">
-            <button className="share-button" type="button">
+            <button
+              className="share-button"
+              type="button"
+              onClick={startAddSpot}
+              disabled={isOpen}
+            >
               + Share a Spot
             </button>
+
+            {/* Result message shown after the modal closes (spot added, error, ...) */}
+            {!isOpen && notice && (
+              <p role="status" className={`map-notice ${notice.type}`}>
+                {notice.text}
+              </p>
+            )}
           </div>
         </div>
 
@@ -133,10 +162,20 @@ function MainPage() {
           </div>
         </aside>
       </section>
+
+      {isOpen && (
+        <AddSpotModal
+          awaitingInput={awaitingInput}
+          notice={notice}
+          onSubmit={submit}
+          onCancel={cancel}
+        />
+      )}
     </main>
   );
 }
 
 export default MainPage;
-//this code was made using AI and Maverick looked over it to make sure there were no errors
-//or bug
+
+// This code was made using AI and Maverick looked over it to make sure there were
+// no errors or bugs. Share a Spot + search merge done with help from Claude (Anthropic).
