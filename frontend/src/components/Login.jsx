@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import "./Login.css";
 
 function Login({ onLogin }) {
@@ -77,6 +78,14 @@ function Login({ onLogin }) {
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
+
+        <p className="auth-switch">
+          Don't have an account?
+        </p>
+
+        <Link to="/signup" className="signup-button">
+         Sign Up
+        </Link>
       </div>
     </div>
   );

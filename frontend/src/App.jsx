@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./components/Login";
+import Signup from "./components/Signup";
 import MainPage from "./pages/mainPage";
 import UserProfile from "./pages/userProfile";
 
@@ -10,20 +11,46 @@ function App() {
 
   return (
     <BrowserRouter>
-      {!loggedIn ? (
-        <Login onLogin={() => setLoggedIn(true)} />
-      ) : (
-        <Routes>
-          {/* Main Page */}
-          <Route path="/" element={<MainPage />} />
+      <Routes>
+        {/* Login Page / Main Page */}
+        <Route
+          path="/"
+          element={
+            loggedIn ? (
+              <MainPage />
+            ) : (
+              <Login onLogin={() => setLoggedIn(true)} />
+            )
+          }
+        />
 
-          {/* User Profile Page */}
-          <Route path="/profile" element={<UserProfile />} />
+        {/* Signup Page */}
+        <Route
+          path="/signup"
+          element={
+            loggedIn ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Signup />
+            )
+          }
+        />
 
-          {/* Redirect unknown URLs to the Main Page */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      )}
+        {/* User Profile Page */}
+        <Route
+          path="/profile"
+          element={
+            loggedIn ? (
+              <UserProfile />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Redirect unknown URLs to the Main Page */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   );
 }
