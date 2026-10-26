@@ -11,7 +11,7 @@ const {
 console.log("RegisterUser:", typeof RegisterUser);
 
 const app = express();
-const PORT = 3001;
+const PORT = 5175;
 
 app.use(express.json());
 
@@ -73,6 +73,12 @@ function readSessionCookie(req) {
   return item ? item.slice("session=".length) : null;
 }
 
-app.listen(3001, () => {
-  console.log("Backend running on http://localhost:3001");
-});
+// Only start the server when run directly (node src/server.js),
+// not when imported by the tests.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Backend running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

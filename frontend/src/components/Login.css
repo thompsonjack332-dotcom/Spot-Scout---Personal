@@ -82,3 +82,46 @@
   border-radius: 6px;
   margin-bottom: 15px;
 }
+
+
+/* Text below the login and signup forms */
+.login-container .auth-switch {
+  margin-top: 20px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: #68758a;
+}
+
+/* Sign Up button on the Login page */
+.login-container .signup-button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: white;
+  color: #2563eb;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.login-container .signup-button:hover {
+  background: #eff6ff;
+}
+
+/* Sign In link on the Signup page */
+.auth-switch a {
+  color: #2563eb;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
