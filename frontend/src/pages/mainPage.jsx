@@ -33,6 +33,7 @@ function MainPage() {
   const [nearestLots, setNearestLots] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchMessage, setSearchMessage] = useState("");
+  const [selectedLot, setSelectedLot] = useState(null);
 
   async function handleSearch(event) {
     event.preventDefault();
@@ -55,6 +56,7 @@ function MainPage() {
 
       setSearchResult(place);
       setNearestLots(findNearestLots(place, parkingLots));
+      setSelectedLot(null);
     } catch {
       setSearchMessage("Location search is unavailable right now. Try again shortly.");
     } finally {
@@ -109,7 +111,12 @@ function MainPage() {
           </form>
 
           <div className="map-placeholder">
-            <ParkingMap userSpots={userSpots} focus={focus} searchResult={searchResult} />
+            <ParkingMap
+              userSpots={userSpots}
+              focus={focus}
+              searchResult={searchResult}
+              selectedLot={selectedLot}
+            />
           </div>
 
           <div className="bottom-controls">
@@ -141,10 +148,18 @@ function MainPage() {
 
               <ul className="nearest-list">
                 {nearestLots.map((lot) => (
-                  <li key={lot.id} className="nearest-item">
-                    <strong>{lot.name}</strong>
-                    <span>{lot.distance.toFixed(2)} mi away</span>
-                    <span>{lot.price}</span>
+                  <li key={lot.id}>
+                    {/* Clicking a lot moves the map to it. A new object each click
+                        lets the map fly back even if the same lot is clicked again. */}
+                    <button
+                      type="button"
+                      className="nearest-item"
+                      onClick={() => setSelectedLot({ ...lot })}
+                    >
+                      <strong>{lot.name}</strong>
+                      <span>{lot.distance.toFixed(2)} mi away</span>
+                      <span>{lot.price}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
