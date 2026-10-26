@@ -1,3 +1,6 @@
+Here's the resolved mainPage.jsx, exactly as it's staged now. It's identical to main's version:
+
+
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import ParkingMap from "../components/parkingMap";
@@ -191,6 +194,3 @@ function MainPage() {
 }
 
 export default MainPage;
-
-// This code was made using AI and Maverick looked over it to make sure there were
-// no errors or bugs. Share a Spot + search merge done with help from Claude (Anthropic).
