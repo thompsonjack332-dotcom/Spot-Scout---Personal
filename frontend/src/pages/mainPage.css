@@ -210,12 +210,24 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 0;
+  width: 100%;
+  padding: 10px 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
   color: #667386;
+  font: inherit;
   font-size: 13px;
+  text-align: left;
+  cursor: pointer;
 }
 
-.nearest-item + .nearest-item {
+.nearest-item:hover,
+.nearest-item:focus-visible {
+  background: #f1f5f9;
+}
+
+.nearest-list li + li {
   border-top: 1px solid #edf1f5;
 }
 

@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import L from "leaflet";
 import {
   MapContainer,
   TileLayer,
@@ -9,6 +10,19 @@ import {
 } from "react-leaflet";
 import { parkingLots } from "../data/parkingLots";
 import "leaflet/dist/leaflet.css";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// Leaflet guesses its marker image path from its CSS, which breaks once Vite
+// bundles the images, so the pins show as broken images in the built app.
+// Pointing it at the imported images fixes that.
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconUrl: markerIcon,
+  iconRetinaUrl: markerIcon2x,
+  shadowUrl: markerShadow,
+});
 
 // Moves the map to a spot when one is added through the Share a Spot form
 function FlyTo({ target }) {
@@ -36,10 +50,31 @@ function FlyToSearchResult({ searchResult }) {
   return null;
 }
 
+// Moves the map to a lot picked from the Nearest Parking list and opens its popup
+function FlyToLot({ lot, markerRefs }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!lot) {
+      return;
+    }
+
+    // Wait for the fly animation to finish so the popup doesn't pull the map sideways
+    map.once("moveend", () => markerRefs.current[lot.id]?.openPopup());
+    map.flyTo([lot.lat, lot.lng], 17);
+  }, [lot, map, markerRefs]);
+
+  return null;
+}
+
 // userSpots: spots added through the Share a Spot form (UserSpot objects)
 // focus: [lat, lng] to fly to after a spot is added
 // searchResult: the place returned by the location search, if any
-function ParkingMap({ userSpots = [], focus = null, searchResult = null }) {
+// selectedLot: a lot clicked in the Nearest Parking list, if any
+function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null }) {
+  // Lot markers by lot id, so a selected lot's popup can be opened
+  const markerRefs = useRef({});
+
   return (
     <MapContainer
       center={[39.635, -79.956]}
@@ -54,10 +89,17 @@ function ParkingMap({ userSpots = [], focus = null, searchResult = null }) {
 
       <FlyTo target={focus} />
       <FlyToSearchResult searchResult={searchResult} />
+      <FlyToLot lot={selectedLot} markerRefs={markerRefs} />
 
       {/* Official parking lots */}
       {parkingLots.map((lot) => (
-        <Marker key={lot.id} position={[lot.lat, lot.lng]}>
+        <Marker
+          key={lot.id}
+          position={[lot.lat, lot.lng]}
+          ref={(marker) => {
+            markerRefs.current[lot.id] = marker;
+          }}
+        >
           <Popup closeButton={true} autoClose={true} autoPan={true}>
             <div>
               <h3>{lot.name}</h3>
