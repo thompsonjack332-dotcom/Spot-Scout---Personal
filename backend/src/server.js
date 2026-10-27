@@ -6,6 +6,7 @@ const {
     ValidateSession,
     LogoutUser
 } = require("./auth/loginSystems");
+const { createSpotsRouter } = require("./routes/spots");
 
 // TEST: Check if RegisterUser is imported correctly
 console.log("RegisterUser:", typeof RegisterUser);
@@ -64,6 +65,20 @@ app.post("/api/logout", (req, res) => {
 
   res.json({ message: "Logout successful" });
 });
+
+// Rejects requests that do not have a valid login session
+function requireLogin(req, res, next) {
+  const token = readSessionCookie(req);
+
+  if (token && ValidateSession(token)) {
+    return next();
+  }
+
+  res.status(401).json({ message: "Please log in" });
+}
+
+// Shared User Spots: GET /api/spots (anyone), POST /api/spots (logged in)
+app.use("/api/spots", createSpotsRouter(requireLogin));
 
 function readSessionCookie(req) {
   const cookies = req.headers.cookie || "";
