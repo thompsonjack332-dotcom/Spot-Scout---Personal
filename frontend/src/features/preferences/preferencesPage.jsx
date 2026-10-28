@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Preferences,
   InvalidPreferenceError,
   FavoriteLimitError,
-} from "../Preferences";
+} from "./userPreferences_review";
+import "./studentPreferences.css";
 
 const DEFAULT_PERMIT_TYPES = [
   "standard",
@@ -19,7 +20,8 @@ export default function StudentPreferences({
   permitTypes = DEFAULT_PERMIT_TYPES,
   onSave,
 }) {
-  const [preferences, setPreferences] = useState(() => {
+  // Parents should pass a `key` tied to the student so this resets on change.
+  const [preferences] = useState(() => {
     if (existingPreferences) return existingPreferences;
     if (student) return new Preferences(student);
     return null;
@@ -38,28 +40,6 @@ export default function StudentPreferences({
   const [selectedLot, setSelectedLot] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  // Load the student's existing preferences.
-  useEffect(() => {
-    try {
-      const instance =
-        existingPreferences ??
-        (student ? new Preferences(student) : null);
-
-      setPreferences(instance);
-      setForm(instance?.viewPreferences() ?? {
-        student: null,
-        budget: 0,
-        maxWalkTime: 0,
-        permitType: "standard",
-        favoriteLots: [],
-      });
-      setError("");
-      setSuccess("");
-    } catch (err) {
-      setError(err.message);
-    }
-  }, [student, existingPreferences]);
 
   const updateForm = (field, value) => {
     setForm((previous) => ({

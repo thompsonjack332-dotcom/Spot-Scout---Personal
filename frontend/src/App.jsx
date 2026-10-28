@@ -5,6 +5,8 @@ import Login from "./components/Login";
 import Signup from "./components/Signup";
 import MainPage from "./pages/mainPage";
 import UserProfile from "./pages/userProfile";
+import StudentPreferences from "./features/preferences/preferencesPage";
+import parkingLots from "./data/parkingLots";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -70,6 +72,21 @@ function App() {
           element={
             user ? (
               <UserProfile user={user} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        <Route
+          path="/preferences"
+          element={
+            user ? (
+              <StudentPreferences
+                key={user.email}
+                student={user}
+                parkingLots={parkingLots}
+              />
             ) : (
               <Navigate to="/" replace />
             )

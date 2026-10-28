@@ -68,6 +68,15 @@ function UserProfile({ user }) {
           >
             User Profile
           </NavLink>
+
+          <NavLink
+            to="/preferences"
+            className={({ isActive }) =>
+              `nav-item ${isActive ? "active" : ""}`
+            }
+          >
+            Preferences
+          </NavLink>
         </nav>
       </header>
 
