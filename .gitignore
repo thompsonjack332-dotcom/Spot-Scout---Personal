@@ -148,3 +148,8 @@ vite.config.ts.timestamp-*
 # Turbo Repo
 .turbo
 .DS_Store
+# Local backend data
+/backend/data/*.json
+
+# Temporary session cookies
+**/cookies.txt

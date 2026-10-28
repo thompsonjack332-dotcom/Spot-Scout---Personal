@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import {
   MapContainer,
@@ -74,6 +74,51 @@ function FlyToLot({ lot, markerRefs }) {
 function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null }) {
   // Lot markers by lot id, so a selected lot's popup can be opened
   const markerRefs = useRef({});
+  const [reportMessage, setReportMessage] = useState("");
+
+async function handleReport(spot) {
+console.log("Report button clicked!", spot.spotID);
+const reason = window.prompt(
+    `Why are you reporting "${spot.name}"?`
+  );
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    window.alert("Please enter a reason for reporting.");
+    return;
+  }
+
+  if (reason.trim().length > 1000) {
+    window.alert("Report reasons must be 1000 characters or fewer.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/reports", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        spotID: spot.spotID,
+        reason: reason.trim()
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Report submission failed");
+    }
+
+    setReportMessage("Report submitted successfully!");
+    window.alert("Report submitted successfully!");
+  } catch (error) {
+    console.error(error);
+    setReportMessage("Could not submit report.");
+    window.alert("Could not submit report. Please try again.");
+  }
+}
 
   return (
     <MapContainer
@@ -114,19 +159,30 @@ function ParkingMap({ userSpots = [], focus = null, searchResult = null, selecte
       {/* Spots added by users through the Share a Spot form */}
       {userSpots.map((spot) => (
         <Marker key={spot.spotID} position={[spot.location.lat, spot.location.lng]}>
-          <Popup>
-            <strong>{spot.name}</strong>
-            <br />
-            Price: {spot.isFree() ? "Free" : `$${Number(spot.price).toFixed(2)}`}
-            {spot.hours && (
-              <>
-                <br />
-                Hours: {spot.hours}
-              </>
-            )}
-            <br />
-            <em>Added by a user</em>
-          </Popup>
+<Popup>
+  <div>
+    <strong>{spot.name}</strong>
+
+    <p>
+      Price: {spot.isFree()
+        ? "Free"
+        : `$${Number(spot.price).toFixed(2)}`}
+    </p>
+
+    {spot.hours && (
+      <p>Hours: {spot.hours}</p>
+    )}
+
+    <p><em>Added by a user</em></p>
+
+    <button
+  type="button"
+  onClick={() => handleReport(spot)}
+  >
+     Report this spot
+    </button>
+  </div>
+</Popup>
         </Marker>
       ))}
 

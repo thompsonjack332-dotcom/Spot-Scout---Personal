@@ -8,9 +8,14 @@ const users = new Map();
 const sessions = new Map();
 const auditLog = [];
 
+// Emails are case-insensitive, so store and look them up in one form
+function NormalizeUsername(username) {
+    return typeof username === "string" ? username.trim().toLowerCase() : username;
+}
+
 // Read credentials from a login form
 function ReadUserCredentials(formData) {
-    const username = formData.username;
+    const username = NormalizeUsername(formData.username);
     const password = formData.password;
 
     return { username, password };
@@ -29,7 +34,7 @@ function LoginSystem(formData) {
         };
     } else {
         return {
-            message: "Login failed",
+            message: result.error,
             redirect: "/login"
         };
     }
@@ -47,14 +52,15 @@ function SelectLoginFunction(credentials) {
             session: session
         };
     } else {
-        HandleLoginFailure(
+        const error = HandleLoginFailure(
             credentials.username,
             authResult.reason
         );
 
         return {
             status: "FAILURE",
-            session: null
+            session: null,
+            error: error
         };
     }
 }
@@ -112,7 +118,7 @@ function CreateSession(userId) {
 // Handle unsuccessful login
 function HandleLoginFailure(username, reason) {
     LogFailedAttempt(username, reason);
-    DisplayErrorMessage();
+    return DisplayErrorMessage();
 }
 
 // Validate email and password format
@@ -141,7 +147,7 @@ function ValidateInputFormat(credentials) {
 
 // Look up user in database
 function LookUpUserRecord(username) {
-    return users.get(username) || null;
+    return users.get(NormalizeUsername(username)) || null;
 }
 
 // Verify password using secure hash
@@ -187,7 +193,7 @@ function LogFailedAttempt(username, reason) {
     }
 }
 
-// Display login error message
+// Generic login error message (doesn't reveal which part was wrong)
 function DisplayErrorMessage() {
     return "Invalid email or password";
 }
@@ -218,8 +224,31 @@ function LogoutUser(token) {
     };
 }
 
+// Get the user associated with a valid session
+function GetSessionUser(token) {
+    if (!ValidateSession(token)) {
+        return null;
+    }
+
+    const session = sessions.get(token);
+
+    for (const user of users.values()) {
+        if (user.id === session.userId) {
+            return {
+                id: user.id,
+                name: user.name || user.username.split("@")[0],
+                email: user.username
+            };
+        }
+    }
+
+    return null;
+}
+
 // Create new users with hashed passwords
 function RegisterUser(username, password) {
+    username = NormalizeUsername(username);
+
     if (!ValidateInputFormat({ username, password })) {
         return false;
     }
@@ -266,32 +295,18 @@ function Main() {
             ValidateSession(result.session)
         );
 
+        console.log("Session user:", GetSessionUser(result.session));
+
         const logout = LogoutUser(result.session);
         console.log(logout.message);
     }
 }
 
-// Get the user associated with a valid session
-function GetSessionUser(token) {
-    if (!ValidateSession(token)) {
-        return null;
-    }
-
-    const session = sessions.get(token);
-
-    for (const user of users.values()) {
-        if (user.id === session.userId) {
-            return {
-                id: user.id,
-                name: user.name || user.username.split("@")[0],
-                email: user.username
-            };
-        }
-    }
-
-    return null;
+// Only run the demo when this file is run directly (node auth.js),
+// not when another file require()s it
+if (require.main === module) {
+    Main();
 }
-
 
 module.exports = {
     LoginSystem,
@@ -301,4 +316,4 @@ module.exports = {
     GetSessionUser
 };
 
-//used AI to help create code, needs review
+// used AI to help create code, needs review

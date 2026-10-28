@@ -65,6 +65,7 @@ async function createSpotOnServer({ name, location, price, hours, createdBy }) {
     const response = await fetch("/api/spots", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin", // send the session cookie so the server knows who is logged in
       body: JSON.stringify({
         name,
         location,
@@ -73,11 +74,16 @@ async function createSpotOnServer({ name, location, price, hours, createdBy }) {
         createdBy: createdBy?.userID ?? null, // send the ID only, not the whole user object
       }),
     });
-    if (!response.ok) return null;
+
+    if (!response.ok) {
+      console.error("Spot creation failed:", response.status);
+      return null;
+    }
 
     const data = await response.json();
     return data?.spotID ?? data?.id ?? data?.spot?.spotID ?? data?.spot?.id ?? null;
-  } catch {
+  } catch (error) {
+    console.error("Unable to create spot:", error);
     return null; // network error: addUserSpot shows "Could not add spot"
   }
 }

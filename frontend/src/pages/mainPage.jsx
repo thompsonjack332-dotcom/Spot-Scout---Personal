@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import ParkingMap from "../components/parkingMap";
@@ -24,9 +23,9 @@ function MainPage({ user }) {
     submit,
     cancel,
   } = useAddUserSpot({
-  user: { ...user, userID: user.id, savedLocations: user.savedLocations ?? [] },
-  officialSpots: parkingSpots,
-});
+    user: { ...user, userID: user?.id, savedLocations: user?.savedLocations ?? [] },
+    officialSpots: parkingSpots,
+  });
 
   // Location search state
   const [searchText, setSearchText] = useState("");

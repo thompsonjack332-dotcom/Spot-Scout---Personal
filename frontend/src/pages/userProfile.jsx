@@ -1,12 +1,14 @@
-
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
 import { useEffect, useState } from "react";
+import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
+import { reportServices } from "../features/userSpot/reportServices.js";
 
 function UserProfile({ user }) {
   const [theme, setTheme] = useState("light");
   const [authenticated, setAuthenticated] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
     async function checkSession() {
@@ -21,14 +23,26 @@ function UserProfile({ user }) {
 
         const data = await response.json();
         setAuthenticated(data.authenticated === true);
+
+        // /api/session returns { authenticated, user: { id, name, email } }.
+        // OwnerReportsView expects userID, so add it alongside the other fields.
+        setCurrentUser(
+          data.authenticated && data.user
+            ? { ...data.user, userID: data.user.id }
+            : null
+        );
       } catch (error) {
         console.error("Error checking session:", error);
         setAuthenticated(false);
+        setCurrentUser(null);
       }
     }
 
     checkSession();
   }, []);
+
+  // Prefer the fresh session data, fall back to the user passed in as a prop
+  const profile = currentUser ?? user;
 
   return (
     <main className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
@@ -82,21 +96,21 @@ function UserProfile({ user }) {
           <div className="profile-field">
             <label>Name</label>
             <div className="profile-value">
-              {user?.name ?? "Not provided"}
+              {profile?.name ?? "Not provided"}
             </div>
           </div>
 
           <div className="profile-field">
             <label>Email</label>
             <div className="profile-value">
-              {user?.email ?? "Not provided"}
+              {profile?.email ?? "Not provided"}
             </div>
           </div>
 
           <div className="profile-field">
             <label>Phone Number</label>
             <div className="profile-value">
-              {user?.phone ?? "Not provided"}
+              {profile?.phone ?? "Not provided"}
             </div>
           </div>
 
@@ -126,6 +140,14 @@ function UserProfile({ user }) {
             Preferences
           </Link>
         </div>
+
+        {/* Show reports for the logged-in spot owner */}
+        {authenticated && currentUser && (
+          <OwnerReportsView
+            user={currentUser}
+            services={reportServices}
+          />
+        )}
       </section>
     </main>
   );
