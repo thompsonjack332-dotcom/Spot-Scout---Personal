@@ -31,7 +31,7 @@ function Login({ onLogin }) {
         return;
       }
 
-      onLogin();
+      onLogin(data.user);
     } catch (err) {
       setError("Unable to connect to the server.");
     } finally {

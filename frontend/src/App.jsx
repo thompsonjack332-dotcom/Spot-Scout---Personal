@@ -1,34 +1,63 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import MainPage from "./pages/mainPage";
 import UserProfile from "./pages/userProfile";
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    async function checkSession() {
+      try {
+        const response = await fetch("/api/session", {
+          credentials: "same-origin",
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+
+        if (data.authenticated && data.user) {
+          setUser(data.user);
+        }
+      } catch (error) {
+        console.error("Session check failed:", error);
+      } finally {
+        setCheckingSession(false);
+      }
+    }
+
+    checkSession();
+  }, []);
+
+  if (checkingSession) {
+    return <p>Loading...</p>;
+  }
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* Login Page / Main Page */}
         <Route
           path="/"
           element={
-            loggedIn ? (
-              <MainPage />
+            user ? (
+              <MainPage user={user} />
             ) : (
-              <Login onLogin={() => setLoggedIn(true)} />
+              <Login onLogin={setUser} />
             )
           }
         />
 
-        {/* Signup Page */}
         <Route
           path="/signup"
           element={
-            loggedIn ? (
+            user ? (
               <Navigate to="/" replace />
             ) : (
               <Signup />
@@ -36,19 +65,17 @@ function App() {
           }
         />
 
-        {/* User Profile Page */}
         <Route
           path="/profile"
           element={
-            loggedIn ? (
-              <UserProfile />
+            user ? (
+              <UserProfile user={user} />
             ) : (
               <Navigate to="/" replace />
             )
           }
         />
 
-        {/* Redirect unknown URLs to the Main Page */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
@@ -56,6 +83,3 @@ function App() {
 }
 
 export default App;
-
-// This code was made using AI and Maverick looked over it
-// to make sure there were no errors or bugs.
