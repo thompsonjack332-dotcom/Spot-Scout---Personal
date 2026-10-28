@@ -1,3 +1,17 @@
+/*
+ * Services for UserSpot.addUserSpot (card #45) and server saving (card #64).
+ *
+ * UserSpot never talks to the network or the database directly. It uses the
+ * "services" object built here (see the shape documented at the top of
+ * UserSpot.js). Only the pieces addUserSpot needs are included.
+ *
+ * Spots are saved with POST /api/spots and loaded with GET /api/spots.
+ * The requests use relative URLs, so the Vite proxy forwards them to the backend.
+ *
+ * Code written with help from Claude (Anthropic).
+ */
+
+import { UserSpot } from "./UserSpot.js";
 
 // Distance in meters between two { lat, lng } points (haversine formula)
 function distanceMeters(a, b) {
@@ -41,6 +55,75 @@ async function geocodeAddress(address) {
   }
 }
 
+// Send a new spot to the server (POST /api/spots).
+// Returns the new spot's ID, or null if saving fails.
+//
+// Body sent:    { name, location: { lat, lng }, price, hours, createdBy }
+// Reply read:   { spotID } (also accepts { id } or { spot: { spotID | id } })
+async function createSpotOnServer({ name, location, price, hours, createdBy }) {
+  try {
+    const response = await fetch("/api/spots", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin", // send the session cookie so the server knows who is logged in
+      body: JSON.stringify({
+        name,
+        location,
+        price,
+        hours,
+        createdBy: createdBy?.userID ?? null, // send the ID only, not the whole user object
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("Spot creation failed:", response.status);
+      return null;
+    }
+
+    const data = await response.json();
+    return data?.spotID ?? data?.id ?? data?.spot?.spotID ?? data?.spot?.id ?? null;
+  } catch (error) {
+    console.error("Unable to create spot:", error);
+    return null; // network error: addUserSpot shows "Could not add spot"
+  }
+}
+
+// Turn one spot from the server into a UserSpot, or null if it is unusable.
+// Accepts location as { lat, lng } or as separate lat and lng fields.
+function toUserSpot(raw) {
+  if (!raw || typeof raw !== "object") return null;
+
+  const location = raw.location ?? { lat: raw.lat, lng: raw.lng };
+  const lat = Number(location?.lat);
+  const lng = Number(location?.lng);
+  const price = Number(raw.price);
+  const spotID = raw.spotID ?? raw.id;
+
+  if (spotID == null || !raw.name || !Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(price)) {
+    return null;
+  }
+
+  return new UserSpot(spotID, raw.name, { lat, lng }, price, raw.hours ?? "", raw.createdBy ?? null);
+}
+
+// Load all saved user spots from the server (GET /api/spots).
+// Returns an array of UserSpot objects, or null if the request fails.
+// Accepts a plain array or { spots: [...] }.
+export async function fetchUserSpots() {
+  try {
+    const response = await fetch("/api/spots", { headers: { Accept: "application/json" } });
+    if (!response.ok) return null;
+
+    const data = await response.json();
+    const list = Array.isArray(data) ? data : data?.spots;
+    if (!Array.isArray(list)) return null;
+
+    return list.map(toUserSpot).filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * @param {object} options
  * @param {object} options.ui            the ui hooks (modal prompt, messages, map)
@@ -66,37 +149,10 @@ export function createUserSpotServices({ ui, officialSpots }) {
         );
       },
     },
-savedLocations: {
-  async createSpot({ name, location, price, hours }) {
-    try {
-      const response = await fetch("/api/reports/spots", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          name,
-          location,
-          price,
-          hours
-        })
-      });
 
-      if (!response.ok) {
-        console.error("Spot creation failed:", response.status);
-        return null;
-      }
-
-      const spot = await response.json();
-      return spot.spotID;
-    } catch (error) {
-      console.error("Unable to create spot:", error);
-      return null;
-    }
-  },
-},
-
+    savedLocations: {
+      createSpot: createSpotOnServer,
+    },
 
     ui,
   };
