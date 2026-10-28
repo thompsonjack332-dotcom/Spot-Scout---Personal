@@ -12,7 +12,7 @@ const {
 console.log("RegisterUser:", typeof RegisterUser);
 
 const app = express();
-const PORT = 5175;
+const PORT = 3001;
 
 app.use(express.json());
 
