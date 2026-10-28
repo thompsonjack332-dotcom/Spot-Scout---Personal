@@ -208,6 +208,25 @@ function ValidateSession(token) {
     return true;
 }
 
+function GetSessionUser(token) {
+  if (!ValidateSession(token)) {
+    return null;
+  }
+
+  const session = sessions.get(token);
+  if (!session) {
+    return null;
+  }
+
+  for (const user of users.values()) {
+    if (user.id === session.userId) {
+      return user.username.toLowerCase();
+    }
+  }
+
+  return null;
+}
+
 // Log out a user
 function LogoutUser(token) {
     sessions.delete(token);
@@ -275,5 +294,6 @@ module.exports = {
   LoginSystem,
   RegisterUser,
   ValidateSession,
-  LogoutUser
+  LogoutUser,
+  GetSessionUser
 };

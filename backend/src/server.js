@@ -1,4 +1,7 @@
 const express = require("express");
+const spotsRouter = require("./routes/spots");
+const preferencesRouter = require("./routes/preferences");
+const savedRouter = require("./routes/saved");
 
 const {
     LoginSystem,
@@ -14,6 +17,10 @@ const app = express();
 const PORT = 5175;
 
 app.use(express.json());
+
+app.use("/api/spots", spotsRouter);
+app.use("/api/preferences", preferencesRouter);
+app.use("/api/saved", savedRouter);
 
 // Temporary demonstration account
 RegisterUser("student@example.com", "Password123!");
