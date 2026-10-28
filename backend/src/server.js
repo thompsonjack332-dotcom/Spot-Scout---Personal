@@ -4,7 +4,8 @@ const {
     LoginSystem,
     RegisterUser,
     ValidateSession,
-    LogoutUser
+    LogoutUser,
+    GetSessionUser
 } = require("./auth/loginSystems");
 
 // TEST: Check if RegisterUser is imported correctly
@@ -36,16 +37,22 @@ app.post("/api/login", (req, res) => {
     path: "/"
   });
 
-  res.json({ message: "Login successful" });
+  res.json({
+  message: "Login successful",
+  user: GetSessionUser(result.session)
+});
 });
 
 // Check if the user is authenticated
 app.get("/api/session", (req, res) => {
   const token = readSessionCookie(req);
 
-  res.json({
-    authenticated: !!token && ValidateSession(token)
-  });
+ const user = token ? GetSessionUser(token) : null;
+
+res.json({
+  authenticated: user !== null,
+  user: user
+});
 });
 
 // Logout endpoint
