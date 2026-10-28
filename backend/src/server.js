@@ -1,10 +1,12 @@
 const express = require("express");
+const reportRoutes = require("./reports/reportRoutes");
 
 const {
     LoginSystem,
     RegisterUser,
     ValidateSession,
-    LogoutUser
+    LogoutUser,
+    GetSessionUser
 } = require("./auth/loginSystems");
 
 // TEST: Check if RegisterUser is imported correctly
@@ -14,6 +16,7 @@ const app = express();
 const PORT = 5175;
 
 app.use(express.json());
+app.use("/api/reports", reportRoutes);
 
 // Temporary demonstration account
 RegisterUser("student@example.com", "Password123!");
@@ -42,9 +45,11 @@ app.post("/api/login", (req, res) => {
 // Check if the user is authenticated
 app.get("/api/session", (req, res) => {
   const token = readSessionCookie(req);
+  const userId = token ? GetSessionUser(token) : null;
 
   res.json({
-    authenticated: !!token && ValidateSession(token)
+    authenticated: userId !== null,
+    userId
   });
 });
 

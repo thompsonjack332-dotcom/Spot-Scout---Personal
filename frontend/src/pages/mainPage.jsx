@@ -1,4 +1,4 @@
-Here's the resolved mainPage.jsx, exactly as it's staged now. It's identical to main's version:
+
 
 
 import { useState } from "react";

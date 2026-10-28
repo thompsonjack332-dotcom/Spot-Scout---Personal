@@ -218,6 +218,26 @@ function LogoutUser(token) {
     };
 }
 
+function GetSessionUser(token) {
+  if (!ValidateSession(token)) {
+    return null;
+  }
+
+  const session = sessions.get(token);
+  if (!session) {
+    return null;
+  }
+
+  for (const user of users.values()) {
+    if (user.id === session.userId) {
+      return user.username.toLowerCase();
+    }
+  }
+
+  return null;
+}
+
+
 // Create new users with hashed passwords
 function RegisterUser(username, password) {
     if (!ValidateInputFormat({ username, password })) {
@@ -275,5 +295,6 @@ module.exports = {
   LoginSystem,
   RegisterUser,
   ValidateSession,
-  LogoutUser
+  LogoutUser,
+  GetSessionUser,
 };

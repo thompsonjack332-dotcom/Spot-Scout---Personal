@@ -1,16 +1,3 @@
-/*
- * Services for UserSpot.addUserSpot (card #45).
- *
- * UserSpot never talks to the network or the database directly. It uses the
- * "services" object built here (see the shape documented at the top of
- * UserSpot.js). Only the pieces addUserSpot needs are included.
- *
- * Code written with help from Claude (Anthropic). Nathan Dursa.
- */
-
-// Spots get IDs starting at 1001. Spots live in memory only, so they reset on
-// page refresh until the backend can store them.
-let nextSpotID = 1000;
 
 // Distance in meters between two { lat, lng } points (haversine formula)
 function distanceMeters(a, b) {
@@ -79,15 +66,37 @@ export function createUserSpotServices({ ui, officialSpots }) {
         );
       },
     },
+savedLocations: {
+  async createSpot({ name, location, price, hours }) {
+    try {
+      const response = await fetch("/api/reports/spots", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          name,
+          location,
+          price,
+          hours
+        })
+      });
 
-    savedLocations: {
-      // Replace with a call to the backend when it can store spots.
-      // It must return the new spot's ID, or null if saving fails.
-      async createSpot() {
-        nextSpotID += 1;
-        return nextSpotID;
-      },
-    },
+      if (!response.ok) {
+        console.error("Spot creation failed:", response.status);
+        return null;
+      }
+
+      const spot = await response.json();
+      return spot.spotID;
+    } catch (error) {
+      console.error("Unable to create spot:", error);
+      return null;
+    }
+  },
+},
+
 
     ui,
   };
