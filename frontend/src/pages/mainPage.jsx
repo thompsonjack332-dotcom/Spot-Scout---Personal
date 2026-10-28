@@ -1,5 +1,3 @@
-Here's the resolved mainPage.jsx, exactly as it's staged now. It's identical to main's version:
-
 
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
@@ -12,12 +10,9 @@ import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
 import "./shareButton.css";
 
-// Placeholder account so the Share a Spot form can be tested before login
-// returns a real user. Once login is wired in, use that user instead.
-// The user needs a userID and a savedLocations array.
-const DEMO_USER = { userID: "demo-user", savedLocations: [] };
 
-function MainPage() {
+
+function MainPage({ user }) {
   // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
   const {
     isOpen,
@@ -28,7 +23,10 @@ function MainPage() {
     startAddSpot,
     submit,
     cancel,
-  } = useAddUserSpot({ user: DEMO_USER, officialSpots: parkingSpots });
+  } = useAddUserSpot({
+  user: { ...user, userID: user.id, savedLocations: user.savedLocations ?? [] },
+  officialSpots: parkingSpots,
+});
 
   // Location search state
   const [searchText, setSearchText] = useState("");
@@ -71,23 +69,26 @@ function MainPage() {
     <main className="main-page">
       <header className="top-bar">
         <h1 className="logo">Spot Scout</h1>
+        <p>Logged in as: {user?.email}</p>
 
-        <nav className="top-navigation" aria-label="Main navigation">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            Main Page
-          </NavLink>
+        
+<nav className="top-navigation" aria-label="Main navigation">
+  <NavLink
+    to="/"
+    end
+    className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+  >
+    Main Page
+  </NavLink>
 
-          <NavLink
-            to="/profile"
-            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-          >
-            User Profile
-          </NavLink>
-        </nav>
+  <NavLink
+    to="/profile"
+    className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+  >
+    User Profile
+  </NavLink>
+</nav>
+
       </header>
 
       <section className="main-layout">
@@ -122,23 +123,24 @@ function MainPage() {
             />
           </div>
 
-          <div className="bottom-controls">
-            <button
-              className="share-button"
-              type="button"
-              onClick={startAddSpot}
-              disabled={isOpen}
-            >
-              + Share a Spot
-            </button>
+          
+<div className="bottom-controls">
+  <button
+    className="share-button"
+    type="button"
+    onClick={startAddSpot}
+    disabled={isOpen}
+  >
+    + Share a Spot
+  </button>
 
-            {/* Result message shown after the modal closes (spot added, error, ...) */}
-            {!isOpen && notice && (
-              <p role="status" className={`map-notice ${notice.type}`}>
-                {notice.text}
-              </p>
-            )}
-          </div>
+  {!isOpen && notice && (
+    <p role="status" className={`map-notice ${notice.type}`}>
+      {notice.text}
+    </p>
+  )}
+</div>
+
         </div>
 
         <aside className="saved-panel">

@@ -4,37 +4,31 @@ import "./mainPage.css";
 import "./userProfile.css";
 import { useEffect, useState } from "react";
 
-function UserProfile() {
+function UserProfile({ user }) {
   const [theme, setTheme] = useState("light");
+  const [authenticated, setAuthenticated] = useState(null);
 
-  // Placeholder information until the account system is connected.
-  const user = {
-    name: "Not provided",
-    email: "Not provided",
-    phone: "Not provided",
-  };
-  
-const [authenticated, setAuthenticated] = useState(null);
+  useEffect(() => {
+    async function checkSession() {
+      try {
+        const response = await fetch("/api/session", {
+          credentials: "same-origin",
+        });
 
-useEffect(() => {
-  async function checkSession() {
-    try {
-      const response = await fetch("/api/session");
-      if (!response.ok) {
-        throw new Error("Session request failed");
+        if (!response.ok) {
+          throw new Error("Session request failed");
+        }
+
+        const data = await response.json();
+        setAuthenticated(data.authenticated === true);
+      } catch (error) {
+        console.error("Error checking session:", error);
+        setAuthenticated(false);
       }
-
-      const data = await response.json();
-      setAuthenticated(data.authenticated === true);
-    } catch (error) {
-      console.error("Error checking session:", error);
-      setAuthenticated(false);
     }
-  }
 
-  checkSession();
-}, []);
-
+    checkSession();
+  }, []);
 
   return (
     <main className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
@@ -67,33 +61,43 @@ useEffect(() => {
         <div className="profile-heading">
           <h2>User Profile</h2>
 
-          <div className="profile-picture" aria-label="Profile picture placeholder">
+          <div
+            className="profile-picture"
+            aria-label="Profile picture placeholder"
+          >
             <span>?</span>
           </div>
         </div>
-        
+
         {/* Check whether the user is logged in */}
         {authenticated === null ? (
-            <p>Checking your session...</p>
+          <p>Checking your session...</p>
         ) : authenticated ? (
-            <p>You are currently logged in.</p>
+          <p>You are currently logged in.</p>
         ) : (
-            <p>Please log in to view your account.</p>
+          <p>Please log in to view your account.</p>
         )}
+
         <div className="profile-fields">
           <div className="profile-field">
             <label>Name</label>
-            <div className="profile-value">{user.name}</div>
+            <div className="profile-value">
+              {user?.name ?? "Not provided"}
+            </div>
           </div>
 
           <div className="profile-field">
             <label>Email</label>
-            <div className="profile-value">{user.email}</div>
+            <div className="profile-value">
+              {user?.email ?? "Not provided"}
+            </div>
           </div>
 
           <div className="profile-field">
             <label>Phone Number</label>
-            <div className="profile-value">{user.phone}</div>
+            <div className="profile-value">
+              {user?.phone ?? "Not provided"}
+            </div>
           </div>
 
           <div className="profile-field">
@@ -128,6 +132,7 @@ useEffect(() => {
 }
 
 export default UserProfile;
+
 /*
 this code was made using AI and Maverick looked over it to make sure there were no errors
 or bugs

@@ -271,9 +271,34 @@ function Main() {
     }
 }
 
+// Get the user associated with a valid session
+function GetSessionUser(token) {
+    if (!ValidateSession(token)) {
+        return null;
+    }
+
+    const session = sessions.get(token);
+
+    for (const user of users.values()) {
+        if (user.id === session.userId) {
+            return {
+                id: user.id,
+                name: user.name || user.username.split("@")[0],
+                email: user.username
+            };
+        }
+    }
+
+    return null;
+}
+
+
 module.exports = {
-  LoginSystem,
-  RegisterUser,
-  ValidateSession,
-  LogoutUser
+    LoginSystem,
+    RegisterUser,
+    ValidateSession,
+    LogoutUser,
+    GetSessionUser
 };
+
+//used AI to help create code, needs review
