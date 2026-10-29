@@ -9,6 +9,10 @@ import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
 import "./shareButton.css";
 
+// Placeholder account so the Share a Spot form can be tested before login
+// returns a real user. Once login is wired in, use that user instead.
+// The user needs a userID and a savedLocations array.
+const DEMO_USER = { userID: "demo-user", savedLocations: [] };
 
 function MainPage({ onLogout }) {
   // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
