@@ -1,17 +1,16 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import ParkingMap from "../components/parkingMap";
-import { parkingSpots } from "../components/parkingSpots";
-import { parkingLots } from "../data/parkingLots";
-import { searchPlace, findNearestLots } from "../utils/locationSearch";
+import ParkingMap from "../components/parkingMap.jsx";
+import { parkingSpots } from "../components/parkingSpots.js";
+import { parkingLots } from "../data/parkingLots.js";
+import { searchPlace, findNearestLots } from "../utils/locationSearch.js";
 import AddSpotModal from "../features/userSpot/AddSpotModal.jsx";
 import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
 import "./shareButton.css";
 
 
-
-function MainPage({ user }) {
+function MainPage({ onLogout }) {
   // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
   const {
     isOpen,
@@ -71,29 +70,11 @@ function MainPage({ user }) {
         <p>Logged in as: {user?.email}</p>
 
         
-<nav className="top-navigation" aria-label="Main navigation">
-  <NavLink
-    to="/"
-    end
-    className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-  >
-    Main Page
-  </NavLink>
-
-  <NavLink
-    to="/profile"
-    className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-  >
-    User Profile
-  </NavLink>
-
-  <NavLink
-    to="/preferences"
-    className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-  >
-    Preferences
-  </NavLink>
-</nav>
+          <nav className="top-navigation" aria-label="Main navigation">
+            <NavLink to="/home" className={({ isActive }) =>`nav-item ${isActive ? "active" : ""}`}> Main Page</NavLink>
+            <NavLink to="/profile" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}> User Profile </NavLink>
+            <button type="button" className="logout-button" onClick={onLogout}> Logout </button>
+          </nav>
 
       </header>
 

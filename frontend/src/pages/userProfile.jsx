@@ -1,45 +1,19 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
-import { useEffect, useState } from "react";
-import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
-import { reportServices } from "../features/userSpot/reportServices.js";
+import { useState } from "react";
 
 function UserProfile({ user }) {
   const [theme, setTheme] = useState("light");
   const [authenticated, setAuthenticated] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
 
-  useEffect(() => {
-    async function checkSession() {
-      try {
-        const response = await fetch("/api/session", {
-          credentials: "same-origin",
-        });
-
-        if (!response.ok) {
-          throw new Error("Session request failed");
-        }
-
-        const data = await response.json();
-        setAuthenticated(data.authenticated === true);
-
-        // /api/session returns { authenticated, user: { id, name, email } }.
-        // OwnerReportsView expects userID, so add it alongside the other fields.
-        setCurrentUser(
-          data.authenticated && data.user
-            ? { ...data.user, userID: data.user.id }
-            : null
-        );
-      } catch (error) {
-        console.error("Error checking session:", error);
-        setAuthenticated(false);
-        setCurrentUser(null);
-      }
-    }
-
-    checkSession();
-  }, []);
+  // Placeholder information until the account system is connected.
+  const user = {
+    name: "Not provided",
+    email: "Not provided",
+    phone: "Not provided",
+  };
 
   // Prefer the fresh session data, fall back to the user passed in as a prop
   const profile = currentUser ?? user;
@@ -51,10 +25,9 @@ function UserProfile({ user }) {
 
         <nav className="top-navigation" aria-label="Main navigation">
           <NavLink
-            to="/"
-            end
+            to="/home"
             className={({ isActive }) =>
-              `nav-item ${isActive ? "active" : ""}`
+            `nav-item ${isActive ? "active" : ""}`
             }
           >
             Main Page
@@ -91,16 +64,7 @@ function UserProfile({ user }) {
             <span>?</span>
           </div>
         </div>
-
-        {/* Check whether the user is logged in */}
-        {authenticated === null ? (
-          <p>Checking your session...</p>
-        ) : authenticated ? (
-          <p>You are currently logged in.</p>
-        ) : (
-          <p>Please log in to view your account.</p>
-        )}
-
+        
         <div className="profile-fields">
           <div className="profile-field">
             <label>Name</label>
