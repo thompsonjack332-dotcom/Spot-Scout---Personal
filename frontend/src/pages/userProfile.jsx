@@ -8,12 +8,6 @@ function UserProfile({ user }) {
   const [authenticated, setAuthenticated] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
 
-  // Placeholder information until the account system is connected.
-  const user = {
-    name: "Not provided",
-    email: "Not provided",
-    phone: "Not provided",
-  };
 
   // Prefer the fresh session data, fall back to the user passed in as a prop
   const profile = currentUser ?? user;
