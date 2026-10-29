@@ -1,12 +1,18 @@
 
 import { useState } from "react";
+import axios from "axios";
+import { useNavigate, Link } from "react-router-dom";
 import "./Login.css";
 
-function Login({ onLogin }) {
+const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+
+function Login({ setAuthenticated }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -14,25 +20,27 @@ function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({ username, password }),
-      });
+      // Send username and password to backend.
+      await axios.post(
+        `${API_URL}/auth/login`,
+        { username, password },
+        { withCredentials: true }
+      );
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.message || "Login failed");
-        return;
-      }
-
-      onLogin();
+      // Backend accepted login and set the session cookie.
+      setAuthenticated(true);
+      navigate("/home", { replace: true });
     } catch (err) {
-      setError("Unable to connect to the server.");
+      if (err.response?.status === 401) {
+        setError("Invalid username or password.");
+      } else {
+        console.error("Login failed:", err);
+        setError(
+          err.response?.data?.error ??
+          err.response?.data?.message ??
+          "Unable to reach the server. Is the backend running?"
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -46,11 +54,11 @@ function Login({ onLogin }) {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="username">Username</label>
             <input
-              id="email"
-              type="email"
-              placeholder="Enter your email"
+              id="username"
+              type="text"
+              placeholder="Enter your username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
@@ -71,15 +79,29 @@ function Login({ onLogin }) {
             />
           </div>
 
-          {error && <div className="login-error">{error}</div>}
+          {error && (
+            <div className="login-error" role="alert">
+              {error}
+            </div>
+          )}
 
           <button type="submit" disabled={loading}>
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
+
+        <p className="auth-switch">
+          Don't have an account?
+        </p>
+
+        <Link to="/register" className="signup-button">
+          Sign Up
+        </Link>
       </div>
     </div>
   );
 }
 
 export default Login;
+//This was made using AI and the code provided by the teacher
+// bugs and errors were fixed by maverick

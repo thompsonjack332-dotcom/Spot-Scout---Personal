@@ -2,7 +2,7 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function UserProfile() {
   const [theme, setTheme] = useState("light");
@@ -13,27 +13,6 @@ function UserProfile() {
     email: "Not provided",
     phone: "Not provided",
   };
-  
-const [authenticated, setAuthenticated] = useState(null);
-
-useEffect(() => {
-  async function checkSession() {
-    try {
-      const response = await fetch("/api/session");
-      if (!response.ok) {
-        throw new Error("Session request failed");
-      }
-
-      const data = await response.json();
-      setAuthenticated(data.authenticated === true);
-    } catch (error) {
-      console.error("Error checking session:", error);
-      setAuthenticated(false);
-    }
-  }
-
-  checkSession();
-}, []);
 
 
   return (
@@ -43,10 +22,9 @@ useEffect(() => {
 
         <nav className="top-navigation" aria-label="Main navigation">
           <NavLink
-            to="/"
-            end
+            to="/home"
             className={({ isActive }) =>
-              `nav-item ${isActive ? "active" : ""}`
+            `nav-item ${isActive ? "active" : ""}`
             }
           >
             Main Page
@@ -72,14 +50,6 @@ useEffect(() => {
           </div>
         </div>
         
-        {/* Check whether the user is logged in */}
-        {authenticated === null ? (
-            <p>Checking your session...</p>
-        ) : authenticated ? (
-            <p>You are currently logged in.</p>
-        ) : (
-            <p>Please log in to view your account.</p>
-        )}
         <div className="profile-fields">
           <div className="profile-field">
             <label>Name</label>

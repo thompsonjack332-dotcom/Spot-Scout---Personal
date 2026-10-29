@@ -311,6 +311,26 @@
   .share-button {
     width: 100%;
   }
+  .logout-button {
+  padding: 10px 18px;
+  background: #2457a7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  }
+
+  .logout-button:hover {
+  background: #194682;
+  }
+
+/* Keep links consistent with the navigation styling */
+  .nav-item {
+  text-decoration: none;
+  cursor: pointer;
+  }
 }
 /*
 this code was made using AI and Maverick looked over it to make sure there were no errors
