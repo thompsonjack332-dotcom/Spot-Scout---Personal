@@ -22,7 +22,7 @@ b) npm install
 c) npm run dev
 
 3. Login and password:
-Email: student@example.com
+Username: example
 Password: Password123!
 
 ### Prerequisites
