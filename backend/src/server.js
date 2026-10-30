@@ -4,7 +4,7 @@ const preferencesRouter = require("./routes/preferences");
 const savedRouter = require("./routes/saved");
 const {
     OpenStreetMapParkingProvider
-} = require("./parkingProvider");
+} = require("./preferences/parkingProvider");
 
 const {
     LoginSystem,
