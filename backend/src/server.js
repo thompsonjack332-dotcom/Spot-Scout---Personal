@@ -2,6 +2,9 @@ const express = require("express");
 const reportRoutes = require("./reports/reportRoutes");
 const preferencesRouter = require("./routes/preferences");
 const savedRouter = require("./routes/saved");
+const {
+    OpenStreetMapParkingProvider
+} = require("./preferences/parkingProvider");
 
 const {
     LoginSystem,
@@ -13,12 +16,50 @@ const {
 const { createSpotsRouter } = require("./routes/spots");
 
 const app = express();
+const parkingProvider = new OpenStreetMapParkingProvider();
 const PORT = 3001;
 
 app.use(express.json());
 app.use("/api/reports", reportRoutes);
 app.use("/api/preferences", preferencesRouter);
 app.use("/api/saved", savedRouter);
+
+
+app.get("/api/lots", async (req, res) => {
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const radius = Number(req.query.radius) || 3000;
+
+    if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ) {
+        return res.status(400).json({
+            message: "Valid lat and lng coordinates are required."
+        });
+    }
+
+    try {
+        const lots = await parkingProvider.getLotsNearDestination(
+            { lat, lng },
+            radius
+        );
+
+        res.json(lots);
+    } catch (error) {
+        console.error(
+            "Failed to fetch parking lots:",
+            error.message
+        );
+
+        res.status(502).json({
+            message: "Unable to fetch parking lots from OpenStreetMap."
+        });
+    }
+});
+
 
 // Temporary demonstration account
 RegisterUser("student@example.com", "Password123!");
