@@ -2,11 +2,13 @@ import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
 import { useState } from "react";
+import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
+import { reportServices } from "../features/userSpot/reportServices.js";
 
 function UserProfile({ user }) {
   const [theme, setTheme] = useState("light");
-  const [authenticated, setAuthenticated] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
+  const [authenticated] = useState(null);
+  const [currentUser] = useState(null);
 
 
   // Prefer the fresh session data, fall back to the user passed in as a prop
