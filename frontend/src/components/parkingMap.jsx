@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
 import {
   MapContainer,
@@ -74,7 +74,6 @@ function FlyToLot({ lot, markerRefs }) {
 function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null }) {
   // Lot markers by lot id, so a selected lot's popup can be opened
   const markerRefs = useRef({});
-  const [reportMessage, setReportMessage] = useState("");
 
 async function handleReport(spot) {
 console.log("Report button clicked!", spot.spotID);
@@ -111,11 +110,9 @@ const reason = window.prompt(
       throw new Error("Report submission failed");
     }
 
-    setReportMessage("Report submitted successfully!");
     window.alert("Report submitted successfully!");
   } catch (error) {
     console.error(error);
-    setReportMessage("Could not submit report.");
     window.alert("Could not submit report. Please try again.");
   }
 }

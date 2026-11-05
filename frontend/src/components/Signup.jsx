@@ -52,7 +52,7 @@ function Signup() {
 
       // After account creation, return to login
       navigate("/");
-    } catch (err) {
+    } catch {
       setError("Unable to connect to the server.");
     } finally {
       setLoading(false);
