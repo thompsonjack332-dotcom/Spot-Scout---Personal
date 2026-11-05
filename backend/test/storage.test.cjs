@@ -8,9 +8,11 @@ const testDirectory = fs.mkdtempSync(
 );
 
 const testFile = path.join(testDirectory, "storage.json");
+const spotsFile = path.join(testDirectory, "spots.json");
 
 // Use isolated test storage, not the real project data.
 process.env.STORAGE_FILE = testFile;
+process.env.SPOTS_FILE = spotsFile;
 
 const request = require("supertest");
 const app = require("../src/server");
@@ -34,6 +36,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   delete process.env.STORAGE_FILE;
+  delete process.env.SPOTS_FILE;
   fs.rmSync(testDirectory, {
     recursive: true,
     force: true
@@ -48,27 +51,41 @@ describe("Parking Spots API", () => {
     expect(Array.isArray(response.body)).toBe(true);
   });
 
-  test("POST creates a parking spot", async () => {
+  test("POST requires authentication", async () => {
     const response = await request(app)
       .post("/api/spots")
       .send({
         name: "Test Morgantown Lot",
-        lat: 39.6295,
-        lng: -79.9559
+        location: { lat: 39.6295, lng: -79.9559 },
+        price: 0
+      });
+
+    expect(response.status).toBe(401);
+  });
+
+  test("POST creates a parking spot", async () => {
+    const response = await request(app)
+      .post("/api/spots")
+      .set("Cookie", cookie)
+      .send({
+        name: "Test Morgantown Lot",
+        location: { lat: 39.6295, lng: -79.9559 },
+        price: 0
       });
 
     expect(response.status).toBe(201);
-    expect(response.body.name).toBe("Test Morgantown Lot");
-    expect(response.body.id).toBeDefined();
+    expect(response.body.spot.name).toBe("Test Morgantown Lot");
+    expect(response.body.spotID).toBeDefined();
   });
 
   test("rejects invalid coordinates", async () => {
     const response = await request(app)
       .post("/api/spots")
+      .set("Cookie", cookie)
       .send({
         name: "Invalid Lot",
-        lat: 200,
-        lng: -79.9559
+        location: { lat: 200, lng: -79.9559 },
+        price: 0
       });
 
     expect(response.status).toBe(400);
@@ -187,8 +204,11 @@ describe("JSON Persistence", () => {
     const data = JSON.parse(
       fs.readFileSync(testFile, "utf8")
     );
+    const spots = JSON.parse(
+      fs.readFileSync(spotsFile, "utf8")
+    );
 
-    expect(data.spots).toEqual(
+    expect(spots).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           name: "Test Morgantown Lot"

@@ -1,4 +1,15 @@
 
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const testDirectory = fs.mkdtempSync(
+  path.join(os.tmpdir(), "parking-reports-test-")
+);
+
+// Use isolated test storage, not the real project data.
+process.env.REPORTS_FILE = path.join(testDirectory, "reports.json");
+
 const request = require("supertest");
 const app = require("../src/server");
 const { RegisterUser } = require("../src/auth/loginSystems");
@@ -14,6 +25,14 @@ async function login(email, password) {
 
   return response.headers["set-cookie"][0].split(";")[0];
 }
+
+afterAll(() => {
+  delete process.env.REPORTS_FILE;
+  fs.rmSync(testDirectory, {
+    recursive: true,
+    force: true
+  });
+});
 
 describe("User Spot Reporting", () => {
   let ownerCookie;
