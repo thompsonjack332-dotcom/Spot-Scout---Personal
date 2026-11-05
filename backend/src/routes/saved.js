@@ -17,7 +17,7 @@ function getUser(req) {
   if (!sessionCookie) return null;
 
   const token = sessionCookie.slice("session=".length);
-  return GetSessionUser(token);
+  return GetSessionUser(token)?.email ?? null;
 }
 
 // GET: Retrieve the student's saved parking spots

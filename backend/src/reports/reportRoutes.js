@@ -15,7 +15,7 @@ function getUser(req) {
 
   if (!cookie) return null;
 
-  return GetSessionUser(cookie.slice("session=".length));
+  return GetSessionUser(cookie.slice("session=".length))?.email ?? null;
 }
 
 // Register a new user-shared spot with its actual owner.

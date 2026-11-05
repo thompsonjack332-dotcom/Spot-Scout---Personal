@@ -128,7 +128,7 @@ function requireLogin(req, res, next) {
 }
 
 // Shared User Spots: GET /api/spots (anyone), POST /api/spots (logged in)
-app.use("/api/spots", createSpotsRouter(requireLogin));
+app.use("/api/spots", createSpotsRouter(requireLogin, { dataFile: process.env.SPOTS_FILE }));
 
 // Pull the session token out of the Cookie header
 function readSessionCookie(req) {
