@@ -119,10 +119,23 @@ router.post('/login', authLimiter, async (req, res) => {
  * Reports whether the request carries a valid session cookie.
  * The frontend calls this on page load to decide what to show.
  * @route GET /auth/test
- * @returns 200 { ok: true, user: { id, username } }, or 401 from authMiddleware
+ * @returns 200 { ok: true, user: { id, username, email } }, or 401 from authMiddleware
  */
-router.get('/test', authMiddleware, (req, res) => {
-  res.json({ ok: true, user: { id: req.user.id, username: req.user.username } });
+router.get('/test', authMiddleware, async (req, res) => {
+  try {
+    // The JWT only holds id + username, so look up the email
+    const [rows] = await pool.execute(
+      'SELECT id, username, email FROM users WHERE id = ?',
+      [req.user.id]
+    );
+    const user = rows[0];
+    if (!user) return res.status(401).json({ error: 'Account no longer exists' });
+
+    res.json({ ok: true, user: { id: user.id, username: user.username, email: user.email } });
+  } catch (error) {
+    console.error('Error loading session user:', error);
+    res.status(500).json({ error: 'Failed to load user' });
+  }
 });
 
 /**

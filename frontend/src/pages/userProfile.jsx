@@ -7,12 +7,6 @@ import { reportServices } from "../features/userSpot/reportServices.js";
 
 function UserProfile({ user }) {
   const [theme, setTheme] = useState("light");
-  const [authenticated] = useState(null);
-  const [currentUser] = useState(null);
-
-
-  // Prefer the fresh session data, fall back to the user passed in as a prop
-  const profile = currentUser ?? user;
 
   return (
     <main className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
@@ -63,23 +57,23 @@ function UserProfile({ user }) {
         
         <div className="profile-fields">
           <div className="profile-field">
-            <label>Name</label>
+            <label>Username</label>
             <div className="profile-value">
-              {profile?.name ?? "Not provided"}
+              {user?.username ?? "Not provided"}
             </div>
           </div>
 
           <div className="profile-field">
             <label>Email</label>
             <div className="profile-value">
-              {profile?.email ?? "Not provided"}
+              {user?.email ?? "Not provided"}
             </div>
           </div>
 
           <div className="profile-field">
             <label>Phone Number</label>
             <div className="profile-value">
-              {profile?.phone ?? "Not provided"}
+              {user?.phone ?? "Not provided"}
             </div>
           </div>
 
@@ -111,9 +105,9 @@ function UserProfile({ user }) {
         </div>
 
         {/* Show reports for the logged-in spot owner */}
-        {authenticated && currentUser && (
+        {user && (
           <OwnerReportsView
-            user={currentUser}
+            user={user}
             services={reportServices}
           />
         )}

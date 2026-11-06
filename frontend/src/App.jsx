@@ -14,30 +14,42 @@ import UserProfile from "./pages/userProfile";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
+// Ask the backend who is logged in. Returns the user, or null if not logged in.
+async function fetchSessionUser() {
+  try {
+    const response = await fetch(`${API_URL}/auth/test`, {
+      credentials: "include",
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data.user;
+  } catch (err) {
+    console.error("Session check failed:", err);
+    return null;
+  }
+}
+
 function App() {
-  const [authenticated, setAuthenticated] = useState(false);
+  const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   // Verify existing session when the application loads.
   useEffect(() => {
-    async function verifyAuth() {
-      try {
-        const response = await fetch(`${API_URL}/auth/test`, {
-          credentials: "include",
-        });
-
-        // Teacher's API returns 2xx for a valid session.
-        setAuthenticated(response.ok);
-      } catch (err) {
-        console.error("Session check failed:", err);
-        setAuthenticated(false);
-      } finally {
-        setCheckingAuth(false);
-      }
-    }
-
-    verifyAuth();
+    fetchSessionUser().then((sessionUser) => {
+      setUser(sessionUser);
+      setCheckingAuth(false);
+    });
   }, []);
+
+  // Called by the Login page after a successful login.
+  // Returns true if the session could be loaded.
+  async function loadSession() {
+    const sessionUser = await fetchSessionUser();
+    setUser(sessionUser);
+    return sessionUser !== null;
+  }
+
+  const authenticated = user !== null;
 
   // Wait for the backend before displaying a route.
   if (checkingAuth) {
@@ -65,7 +77,7 @@ function App() {
             authenticated ? (
               <Navigate to="/home" replace />
             ) : (
-              <Login setAuthenticated={setAuthenticated} />
+              <Login onLogin={loadSession} />
             )
           }
         />
@@ -87,7 +99,7 @@ function App() {
           path="/home"
           element={
             authenticated ? (
-              <HomePage setAuthenticated={setAuthenticated} />
+              <HomePage user={user} onLoggedOut={() => setUser(null)} />
             ) : (
               <Navigate to="/login" replace />
             )
@@ -99,7 +111,7 @@ function App() {
           path="/profile"
           element={
             authenticated ? (
-              <UserProfile />
+              <UserProfile user={user} />
             ) : (
               <Navigate to="/login" replace />
             )
@@ -118,4 +130,4 @@ function App() {
 
 export default App;
 //This was made using AI and the code provided by the teacher
-// bugs and errors were fixed by maverick
+// bugs and errors were fixed by maverick and Adriana

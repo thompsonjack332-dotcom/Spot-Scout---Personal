@@ -23,7 +23,10 @@ jest.unstable_mockModule('../config/database.js', () => ({
         users.push({ id: users.length + 1, username, email, password_hash });
         return [{ affectedRows: 1 }];
       }
-      if (sql.startsWith('SELECT')) {
+    if (sql.startsWith('SELECT')) {
+        if (sql.includes('WHERE id = ?')) {
+          return [users.filter((u) => u.id === params[0])];
+        }
         return [users.filter((u) => u.username === params[0])];
       }
       throw new Error(`Unexpected query: ${sql}`);
@@ -140,8 +143,8 @@ describe('GET /auth/test', () => {
     const res = await request(app).get('/auth/test').set('Cookie', cookie);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual({ ok: true, user: { id: 1, username: USER.username } });
-  });
+    expect(res.body).toEqual({ ok: true, user: { id: 1, username: USER.username, email: USER.email } });
+     });
 
   test('returns 401 for a forged token cookie', async () => {
     const res = await request(app).get('/auth/test').set('Cookie', 'token=not-a-real-jwt');
@@ -150,7 +153,6 @@ describe('GET /auth/test', () => {
     expect(res.body).toEqual({ error: 'Invalid or expired session' });
   });
 });
-
 describe('POST /auth/logout', () => {
   test('clears the token cookie', async () => {
     const res = await request(app).post('/auth/logout');
