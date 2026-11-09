@@ -126,3 +126,44 @@ function App() {
           path="/profile"
           element={
             authenticated ? (
+              <UserProfile
+                user={user}
+                theme={theme}
+                onThemeChange={setTheme}
+                onLoggedOut={() => setUser(null)}
+              />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        {/* User Preferences - Protected */}
+        <Route
+          path="/preferences"
+          element={
+            authenticated ? (
+              <StudentPreferences
+                key={user.id}
+                student={user.id}
+                parkingLots={parkingLots}
+              />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        {/* Unknown routes */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+//This was made using AI and the code provided by the teacher
+// bugs and errors were fixed by maverick and Adriana

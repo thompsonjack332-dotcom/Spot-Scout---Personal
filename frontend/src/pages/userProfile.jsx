@@ -1,10 +1,12 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
 import { reportServices } from "../features/userSpot/reportServices.js";
 import { useLogout } from "../utils/useLogout";
+
+const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
 function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
   const handleLogout = useLogout(onLoggedOut);
@@ -13,11 +15,6 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    setName(user?.name ?? "");
-    setPhone(user?.phone ?? "");
-  }, [user?.name, user?.phone]);
 
   const handleSaveProfile = async () => {
     if (!name.trim() || !phone.trim()) {
@@ -29,7 +26,7 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
     setMessage("");
 
     try {
-      const response = await fetch("/auth/profile", {
+      const response = await fetch(`${API_URL}/auth/profile`, {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -135,3 +132,89 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
               id="profile-name"
               type="text"
               className="profile-value"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={100}
+              placeholder="Enter your name"
+              required
+            />
+          </div>
+
+          <div className="profile-field">
+            <label htmlFor="profile-phone">Phone Number</label>
+            <input
+              id="profile-phone"
+              type="tel"
+              className="profile-value"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              maxLength={20}
+              placeholder="Enter your phone number"
+              required
+            />
+          </div>
+
+          <div className="profile-field">
+            <label>Password</label>
+            <div className="profile-value">
+              Hidden for security
+            </div>
+          </div>
+
+          <div className="profile-field">
+            <label htmlFor="profile-theme">Theme</label>
+            <select
+              id="profile-theme"
+              className="profile-theme-select"
+              value={theme}
+              onChange={(e) => onThemeChange(e.target.value)}
+            >
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="pink">Pink</option>
+            </select>
+
+            {theme === "pink" && (
+              <p className="theme-warning" role="status">
+                ✨ Heads up: Pink mode has glitter! Glitter will pop out every
+                time you click anywhere.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="profile-bottom">
+          <button
+            type="button"
+            className="preferences-button"
+            onClick={handleSaveProfile}
+            disabled={saving || !user}
+          >
+            {saving ? "Saving..." : "Save Profile"}
+          </button>
+
+          <Link to="/preferences" className="preferences-button">
+            Preferences
+          </Link>
+        </div>
+
+        {message && <p role="status">{message}</p>}
+
+        {/* Show reports for the logged-in spot owner */}
+        {user && (
+          <OwnerReportsView
+            user={user}
+            services={reportServices}
+          />
+        )}
+      </section>
+    </main>
+  );
+}
+
+export default UserProfile;
+
+/*
+this code was made using AI and Maverick looked over it to make sure there were no errors
+or bugs
+*/
