@@ -6,7 +6,7 @@ import "./Login.css";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
-function Login({ setAuthenticated }) {
+function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,9 +27,13 @@ function Login({ setAuthenticated }) {
         { withCredentials: true }
       );
 
-      // Backend accepted login and set the session cookie.
-      setAuthenticated(true);
-      navigate("/home", { replace: true });
+       // Backend set the session cookie; now fetch who we are.
+      const loggedIn = await onLogin();
+      if (loggedIn) {
+        navigate("/home", { replace: true });
+      } else {
+        setError("Signed in, but the session could not be loaded. Are cookies blocked?");
+      }
     } catch (err) {
       if (err.response?.status === 401) {
         setError("Invalid username or password.");
