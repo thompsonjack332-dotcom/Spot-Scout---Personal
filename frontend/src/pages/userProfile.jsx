@@ -1,15 +1,12 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
-import { useState } from "react";
 import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
 import { reportServices } from "../features/userSpot/reportServices.js";
 
-function UserProfile({ user }) {
-  const [theme, setTheme] = useState("light");
-
+function UserProfile({ user, theme, onThemeChange }) {
   return (
-    <main className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
+    <main className="profile-page">
       <header className="top-bar">
         <h1 className="logo">Spot Scout</h1>
 
@@ -90,7 +87,7 @@ function UserProfile({ user }) {
               id="profile-theme"
               className="profile-theme-select"
               value={theme}
-              onChange={(e) => setTheme(e.target.value)}
+              onChange={(e) => onThemeChange(e.target.value)}
             >
               <option value="light">Light</option>
               <option value="dark">Dark</option>

@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import HomePage from "./pages/HomePage";
 import UserProfile from "./pages/userProfile";
+import { getSavedTheme, applyTheme } from "./utils/theme";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
@@ -32,6 +33,12 @@ async function fetchSessionUser() {
 function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [theme, setTheme] = useState(getSavedTheme);
+
+  // Apply the theme to the whole app whenever it changes.
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   // Verify existing session when the application loads.
   useEffect(() => {
@@ -111,7 +118,7 @@ function App() {
           path="/profile"
           element={
             authenticated ? (
-              <UserProfile user={user} />
+              <UserProfile user={user} theme={theme} onThemeChange={setTheme} />
             ) : (
               <Navigate to="/login" replace />
             )
