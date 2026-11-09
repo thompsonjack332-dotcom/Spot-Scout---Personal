@@ -148,3 +148,64 @@
   background: #e3f6e8;
   color: #14632b;
 }
+/* Dark mode (applied app-wide via data-theme on <html>) */
+:root[data-theme="dark"] .add-spot-modal {
+  background: #222e3c;
+}
+
+:root[data-theme="dark"] .add-spot-modal,
+:root[data-theme="dark"] .add-spot-modal h2,
+:root[data-theme="dark"] .add-spot-modal label {
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .add-spot-hint {
+  color: #b4c0cf;
+}
+
+:root[data-theme="dark"] .add-spot-modal input {
+  background: #293748;
+  color: #f0f4f8;
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .add-spot-modal input:disabled {
+  background: #1d2733;
+}
+
+:root[data-theme="dark"] .add-spot-actions button[type="submit"] {
+  background: #3975c6;
+}
+
+:root[data-theme="dark"] .add-spot-actions button[type="button"] {
+  background: #3e4b5d;
+  color: #f0f4f8;
+}
+
+/* Pink mode */
+:root[data-theme="pink"] .add-spot-modal {
+  background: #fffafb;
+}
+
+:root[data-theme="pink"] .add-spot-modal,
+:root[data-theme="pink"] .add-spot-modal h2,
+:root[data-theme="pink"] .add-spot-modal label {
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .add-spot-hint {
+  color: #8c6674;
+}
+
+:root[data-theme="pink"] .add-spot-modal input {
+  border-color: #e8c3d0;
+}
+
+:root[data-theme="pink"] .add-spot-actions button[type="submit"] {
+  background: #b9577a;
+}
+
+:root[data-theme="pink"] .add-spot-actions button[type="button"] {
+  background: #fbe6ee;
+  color: #4a2f3a;
+}

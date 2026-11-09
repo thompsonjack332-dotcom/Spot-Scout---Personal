@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -13,6 +12,8 @@ import HomePage from "./pages/HomePage";
 import UserProfile from "./pages/userProfile";
 import StudentPreferences from "./features/preferences/preferencesPage";
 import { parkingLots } from "./data/parkingLots";
+import { getSavedTheme, applyTheme } from "./utils/theme";
+import { enableGlitter } from "./utils/glitter";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
@@ -34,6 +35,18 @@ async function fetchSessionUser() {
 function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [theme, setTheme] = useState(getSavedTheme);
+
+  // Apply the theme to the whole app whenever it changes.
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  // Pink mode only: glitter pops out wherever you click.
+  useEffect(() => {
+    if (theme !== "pink") return;
+    return enableGlitter();
+  }, [theme]);
 
   // Verify existing session when the application loads.
   useEffect(() => {
@@ -113,38 +126,3 @@ function App() {
           path="/profile"
           element={
             authenticated ? (
-              <UserProfile user={user} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        {/* User Preferences - Protected */}
-        <Route
-          path="/preferences"
-          element={
-            authenticated ? (
-              <StudentPreferences
-                key={user.id}
-                student={user.id}
-                parkingLots={parkingLots}
-              />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-  }
-/>
-
-        {/* Unknown routes */}
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-      </Routes>
-    </BrowserRouter>
-  );
-}
-
-export default App;
-//This was made using AI and the code provided by the teacher
-// bugs and errors were fixed by maverick and Adriana

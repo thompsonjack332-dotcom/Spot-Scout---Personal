@@ -1,15 +1,15 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
-import { useState } from "react";
 import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
 import { reportServices } from "../features/userSpot/reportServices.js";
+import { useLogout } from "../utils/useLogout";
 
-function UserProfile({ user }) {
-  const [theme, setTheme] = useState("light");
+function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
+  const handleLogout = useLogout(onLoggedOut);
 
   return (
-    <main className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
+    <main className="profile-page">
       <header className="top-bar">
         <h1 className="logo">Spot Scout</h1>
 
@@ -40,6 +40,18 @@ function UserProfile({ user }) {
           >
             Preferences
           </NavLink>
+
+          {/* Signed-in user chip: same as the main page */}
+          <div className="user-chip" title={`Logged in as ${user?.email ?? ""}`}>
+            <span className="user-avatar" aria-hidden="true">
+              {(user?.username ?? user?.email ?? "?").charAt(0).toUpperCase()}
+            </span>
+            <span className="user-email">{user?.email}</span>
+          </div>
+
+          <button type="button" className="logout-button" onClick={handleLogout}>
+            Logout
+          </button>
         </nav>
       </header>
 
@@ -90,11 +102,19 @@ function UserProfile({ user }) {
               id="profile-theme"
               className="profile-theme-select"
               value={theme}
-              onChange={(e) => setTheme(e.target.value)}
+              onChange={(e) => onThemeChange(e.target.value)}
             >
               <option value="light">Light</option>
               <option value="dark">Dark</option>
+              <option value="pink">Pink</option>
             </select>
+
+            {theme === "pink" && (
+              <p className="theme-warning" role="status">
+                ✨ Heads up: Pink mode has glitter! Glitter will pop out every
+                time you click anywhere.
+              </p>
+            )}
           </div>
         </div>
 
