@@ -12,6 +12,7 @@ import Register from "./pages/Register";
 import HomePage from "./pages/HomePage";
 import UserProfile from "./pages/userProfile";
 import { getSavedTheme, applyTheme } from "./utils/theme";
+import { enableGlitter } from "./utils/glitter";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
@@ -38,6 +39,12 @@ function App() {
   // Apply the theme to the whole app whenever it changes.
   useEffect(() => {
     applyTheme(theme);
+  }, [theme]);
+
+  // Pink mode only: glitter pops out wherever you click.
+  useEffect(() => {
+    if (theme !== "pink") return;
+    return enableGlitter();
   }, [theme]);
 
   // Verify existing session when the application loads.
@@ -118,7 +125,12 @@ function App() {
           path="/profile"
           element={
             authenticated ? (
-              <UserProfile user={user} theme={theme} onThemeChange={setTheme} />
+              <UserProfile
+                user={user}
+                theme={theme}
+                onThemeChange={setTheme}
+                onLoggedOut={() => setUser(null)}
+              />
             ) : (
               <Navigate to="/login" replace />
             )

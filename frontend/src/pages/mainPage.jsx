@@ -70,15 +70,21 @@ function MainPage({ onLogout, user }) {
     <main className="main-page">
       <header className="top-bar">
         <h1 className="logo">Spot Scout</h1>
-        <p>Logged in as: {user?.email}</p>
 
-        
-          <nav className="top-navigation" aria-label="Main navigation">
-            <NavLink to="/home" className={({ isActive }) =>`nav-item ${isActive ? "active" : ""}`}> Main Page</NavLink>
-            <NavLink to="/profile" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}> User Profile </NavLink>
-            <button type="button" className="logout-button" onClick={onLogout}> Logout </button>
-          </nav>
+        <nav className="top-navigation" aria-label="Main navigation">
+          <NavLink to="/home" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>Main Page</NavLink>
+          <NavLink to="/profile" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>User Profile</NavLink>
 
+          {/* Signed-in user chip: initial in a circle, email beside it */}
+          <div className="user-chip" title={`Logged in as ${user?.email ?? ""}`}>
+            <span className="user-avatar" aria-hidden="true">
+              {(user?.username ?? user?.email ?? "?").charAt(0).toUpperCase()}
+            </span>
+            <span className="user-email">{user?.email}</span>
+          </div>
+
+          <button type="button" className="logout-button" onClick={onLogout}>Logout</button>
+        </nav>
       </header>
 
       <section className="main-layout">
