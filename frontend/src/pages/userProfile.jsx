@@ -3,8 +3,11 @@ import "./mainPage.css";
 import "./userProfile.css";
 import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
 import { reportServices } from "../features/userSpot/reportServices.js";
+import { useLogout } from "../utils/useLogout";
 
-function UserProfile({ user, theme, onThemeChange }) {
+function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
+  const handleLogout = useLogout(onLoggedOut);
+
   return (
     <main className="profile-page">
       <header className="top-bar">
@@ -37,6 +40,18 @@ function UserProfile({ user, theme, onThemeChange }) {
           >
             Preferences
           </NavLink>
+
+          {/* Signed-in user chip: same as the main page */}
+          <div className="user-chip" title={`Logged in as ${user?.email ?? ""}`}>
+            <span className="user-avatar" aria-hidden="true">
+              {(user?.username ?? user?.email ?? "?").charAt(0).toUpperCase()}
+            </span>
+            <span className="user-email">{user?.email}</span>
+          </div>
+
+          <button type="button" className="logout-button" onClick={handleLogout}>
+            Logout
+          </button>
         </nav>
       </header>
 
@@ -91,7 +106,15 @@ function UserProfile({ user, theme, onThemeChange }) {
             >
               <option value="light">Light</option>
               <option value="dark">Dark</option>
+              <option value="pink">Pink</option>
             </select>
+
+            {theme === "pink" && (
+              <p className="theme-warning" role="status">
+                ✨ Heads up: Pink mode has glitter! Glitter will pop out every
+                time you click anywhere.
+              </p>
+            )}
           </div>
         </div>
 

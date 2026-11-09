@@ -1,29 +1,8 @@
-
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
 import MainPage from "./mainPage";
-
-const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+import { useLogout } from "../utils/useLogout";
 
 function HomePage({ user, onLoggedOut }) {
-  const navigate = useNavigate();
-
-  async function handleLogout() {
-    try {
-      // Ask backend to clear the HTTP-only session cookie.
-      await axios.post(
-        `${API_URL}/auth/logout`,
-        null,
-        { withCredentials: true }
-      );
-    } catch (err) {
-      console.error("Logout request failed:", err);
-    } finally {
-      // Forget the user in the frontend.
-      onLoggedOut();
-      navigate("/login", { replace: true });
-    }
-  }
+  const handleLogout = useLogout(onLoggedOut);
 
   return <MainPage onLogout={handleLogout} user={user} />;
 }
