@@ -1,12 +1,59 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
+import { useState, useEffect } from "react";
 import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
 import { reportServices } from "../features/userSpot/reportServices.js";
 import { useLogout } from "../utils/useLogout";
 
 function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
   const handleLogout = useLogout(onLoggedOut);
+
+  const [name, setName] = useState(user?.name ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setName(user?.name ?? "");
+    setPhone(user?.phone ?? "");
+  }, [user?.name, user?.phone]);
+
+  const handleSaveProfile = async () => {
+    if (!name.trim() || !phone.trim()) {
+      setMessage("Please enter your name and phone number.");
+      return;
+    }
+
+    setSaving(true);
+    setMessage("");
+
+    try {
+      const response = await fetch("/auth/profile", {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to update profile");
+      }
+
+      setMessage("Profile updated successfully!");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <main className="profile-page">
@@ -17,7 +64,7 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
           <NavLink
             to="/home"
             className={({ isActive }) =>
-            `nav-item ${isActive ? "active" : ""}`
+              `nav-item ${isActive ? "active" : ""}`
             }
           >
             Main Page
@@ -66,7 +113,7 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
             <span>?</span>
           </div>
         </div>
-        
+
         <div className="profile-fields">
           <div className="profile-field">
             <label>Username</label>
@@ -83,62 +130,8 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
           </div>
 
           <div className="profile-field">
-            <label>Phone Number</label>
-            <div className="profile-value">
-              {user?.phone ?? "Not provided"}
-            </div>
-          </div>
-
-          <div className="profile-field">
-            <label>Password</label>
-            <div className="profile-value">
-              Hidden for security
-            </div>
-          </div>
-
-          <div className="profile-field">
-            <label htmlFor="profile-theme">Theme</label>
-            <select
-              id="profile-theme"
-              className="profile-theme-select"
-              value={theme}
-              onChange={(e) => onThemeChange(e.target.value)}
-            >
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="pink">Pink</option>
-            </select>
-
-            {theme === "pink" && (
-              <p className="theme-warning" role="status">
-                ✨ Heads up: Pink mode has glitter! Glitter will pop out every
-                time you click anywhere.
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="profile-bottom">
-          <Link to="/preferences" className="preferences-button">
-            Preferences
-          </Link>
-        </div>
-
-        {/* Show reports for the logged-in spot owner */}
-        {user && (
-          <OwnerReportsView
-            user={user}
-            services={reportServices}
-          />
-        )}
-      </section>
-    </main>
-  );
-}
-
-export default UserProfile;
-
-/*
-this code was made using AI and Maverick looked over it to make sure there were no errors
-or bugs
-*/
+            <label htmlFor="profile-name">Name</label>
+            <input
+              id="profile-name"
+              type="text"
+              className="profile-value"
