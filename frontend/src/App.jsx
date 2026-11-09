@@ -11,6 +11,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import HomePage from "./pages/HomePage";
 import UserProfile from "./pages/userProfile";
+import StudentPreferences from "./features/preferences/preferencesPage";
+import { parkingLots } from "./data/parkingLots";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
@@ -117,6 +119,21 @@ function App() {
             )
           }
         />
+        {/* User Preferences - Protected */}
+        <Route
+          path="/preferences"
+          element={
+            authenticated ? (
+              <StudentPreferences
+                key={user.id}
+                student={user.id}
+                parkingLots={parkingLots}
+              />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+  }
+/>
 
         {/* Unknown routes */}
         <Route
