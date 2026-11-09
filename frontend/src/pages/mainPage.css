@@ -348,3 +348,82 @@
 this code was made using AI and Maverick looked over it to make sure there were no errors
 or bugs
 */
+
+/* Dark mode for the main page (applied app-wide via data-theme on <html>) */
+:root[data-theme="dark"] .main-page {
+  background: #17212e;
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .main-page .top-bar {
+  background: #222e3c;
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .main-page .logo,
+:root[data-theme="dark"] .main-page .nav-item.active {
+  color: #91baff;
+  border-color: #91baff;
+}
+
+:root[data-theme="dark"] .main-page .nav-item {
+  color: #cbd6e3;
+}
+
+:root[data-theme="dark"] .search-container input {
+  background-color: #293748;
+  color: #f0f4f8;
+  caret-color: #f0f4f8;
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .search-container input::placeholder {
+  color: #9aa8ba;
+}
+
+:root[data-theme="dark"] .search-message {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .map-placeholder {
+  border-color: #3e4b5d;
+}
+
+/* Darken the map tiles only; markers and popups keep their normal colors */
+:root[data-theme="dark"] .map-placeholder .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+:root[data-theme="dark"] .map-placeholder .leaflet-container {
+  background: #1f2a37;
+}
+
+:root[data-theme="dark"] .saved-panel {
+  background: #222e3c;
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .saved-panel h2,
+:root[data-theme="dark"] .nearest-item strong {
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .nearest-lots,
+:root[data-theme="dark"] .nearest-list li + li {
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .nearest-item,
+:root[data-theme="dark"] .saved-description,
+:root[data-theme="dark"] .saved-placeholder {
+  color: #b4c0cf;
+}
+
+:root[data-theme="dark"] .nearest-item:hover,
+:root[data-theme="dark"] .nearest-item:focus-visible {
+  background: #293748;
+}
+
+:root[data-theme="dark"] .saved-placeholder {
+  border-color: #536174;
+}
