@@ -5,6 +5,7 @@ import {
   FavoriteLimitError,
 } from "./userPreferences_review";
 import "./studentPreferences.css";
+import { useNavigate } from "react-router-dom";
 
 const DEFAULT_PERMIT_TYPES = [
   "standard",
@@ -20,6 +21,9 @@ export default function StudentPreferences({
   permitTypes = DEFAULT_PERMIT_TYPES,
   onSave,
 }) {
+  // Allows navigation back to the main page.
+  const navigate = useNavigate();
+
   // Parents should pass a `key` tied to the student so this resets on change.
   const [preferences] = useState(() => {
     if (existingPreferences) return existingPreferences;
@@ -379,6 +383,11 @@ export default function StudentPreferences({
         <div className="preferences-actions">
           <button type="submit" className="primary-button">
             Save preferences
+          </button>
+
+          {/* Return to the main page */}
+          <button type="button" className="secondary-button" onClick={() => navigate("/home")}>
+            Back to Main Page
           </button>
 
           <button

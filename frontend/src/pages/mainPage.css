@@ -41,6 +41,7 @@
 }
 
 .nav-item {
+  padding: 4px 0;
   text-decoration: none;
   cursor: pointer;
 }
@@ -49,6 +50,69 @@
   color: #2457a7;
   font-weight: bold;
   border-bottom: 2px solid #2457a7;
+}
+
+.main-page .nav-item:not(.active),
+.profile-page .nav-item:not(.active) {
+  color: #4a5a70;
+  transition: color 0.15s ease;
+}
+
+.main-page .nav-item:not(.active):hover,
+.profile-page .nav-item:not(.active):hover {
+  color: #2457a7;
+}
+
+/* Signed-in user chip */
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid #dce2e8;
+  border-radius: 999px;
+  background: #f4f6f8;
+  max-width: 240px;
+}
+
+.user-avatar {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #2457a7;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #243247;
+  font-size: 14px;
+}
+
+/* Logout button (previously only styled on phone-width screens) */
+.logout-button {
+  padding: 9px 18px;
+  border: 1px solid #2457a7;
+  border-radius: 8px;
+  background: transparent;
+  color: #2457a7;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.logout-button:hover {
+  background: #2457a7;
+  color: white;
 }
 
 .main-layout {
@@ -323,28 +387,222 @@
   .share-button {
     width: 100%;
   }
-  .logout-button {
-  padding: 10px 18px;
-  background: #2457a7;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
+  /* Just show the initial on phones to save space */
+  .user-chip {
+    padding: 2px;
   }
 
-  .logout-button:hover {
-  background: #194682;
-  }
-
-/* Keep links consistent with the navigation styling */
-  .nav-item {
-  text-decoration: none;
-  cursor: pointer;
+  .user-email {
+    display: none;
   }
 }
 /*
 this code was made using AI and Maverick looked over it to make sure there were no errors
 or bugs
 */
+
+/* Dark mode for the main page (applied app-wide via data-theme on <html>) */
+:root[data-theme="dark"] .main-page {
+  background: #17212e;
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .main-page .top-bar {
+  background: #222e3c;
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .main-page .logo,
+:root[data-theme="dark"] .main-page .nav-item.active {
+  color: #91baff;
+  border-color: #91baff;
+}
+
+:root[data-theme="dark"] .main-page .nav-item {
+  color: #cbd6e3;
+}
+
+:root[data-theme="dark"] .search-container input {
+  background-color: #293748;
+  color: #f0f4f8;
+  caret-color: #f0f4f8;
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .search-container input::placeholder {
+  color: #9aa8ba;
+}
+
+:root[data-theme="dark"] .search-message {
+  color: #ff8a7a;
+}
+
+:root[data-theme="dark"] .map-placeholder {
+  border-color: #3e4b5d;
+}
+
+/* Darken the map tiles only; markers and popups keep their normal colors */
+:root[data-theme="dark"] .map-placeholder .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+:root[data-theme="dark"] .map-placeholder .leaflet-container {
+  background: #1f2a37;
+}
+
+:root[data-theme="dark"] .saved-panel {
+  background: #222e3c;
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .saved-panel h2,
+:root[data-theme="dark"] .nearest-item strong {
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .nearest-lots,
+:root[data-theme="dark"] .nearest-list li + li {
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .nearest-item,
+:root[data-theme="dark"] .saved-description,
+:root[data-theme="dark"] .saved-placeholder {
+  color: #b4c0cf;
+}
+
+:root[data-theme="dark"] .nearest-item:hover,
+:root[data-theme="dark"] .nearest-item:focus-visible {
+  background: #293748;
+}
+
+:root[data-theme="dark"] .saved-placeholder {
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .main-page .nav-item:hover,
+:root[data-theme="dark"] .profile-page .nav-item:hover {
+  color: #91baff;
+}
+
+:root[data-theme="dark"] .user-chip {
+  background: #293748;
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .user-avatar {
+  background: #3975c6;
+}
+
+:root[data-theme="dark"] .user-email {
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .logout-button {
+  border-color: #91baff;
+  color: #91baff;
+}
+
+:root[data-theme="dark"] .logout-button:hover {
+  background: #91baff;
+  color: #17212e;
+}
+
+/* Pink mode for the main page: soft blush and dusty rose, not bright pink */
+:root[data-theme="pink"] .main-page {
+  background: #fdf3f6;
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .main-page .top-bar {
+  background: #fffafb;
+  border-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .main-page .logo,
+:root[data-theme="pink"] .main-page .nav-item.active {
+  color: #b9577a;
+  border-color: #b9577a;
+}
+
+:root[data-theme="pink"] .main-page .nav-item:not(.active) {
+  color: #8c6674;
+}
+
+:root[data-theme="pink"] .main-page .nav-item:not(.active):hover {
+  color: #b9577a;
+}
+
+:root[data-theme="pink"] .search-container input {
+  border-color: #e8c3d0;
+  color: #4a2f3a;
+  caret-color: #4a2f3a;
+  outline-color: #b9577a;
+}
+
+:root[data-theme="pink"] .search-button,
+:root[data-theme="pink"] .share-button {
+  background: #b9577a;
+}
+
+:root[data-theme="pink"] .map-placeholder {
+  border-color: #f2d4de;
+}
+
+/* A gentle rose tint on the map tiles; markers keep their normal colors */
+:root[data-theme="pink"] .map-placeholder .leaflet-tile-pane {
+  filter: sepia(0.2) hue-rotate(300deg) saturate(1.1);
+}
+
+:root[data-theme="pink"] .saved-panel {
+  background: #fffafb;
+  border-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .saved-panel h2,
+:root[data-theme="pink"] .nearest-item strong {
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .nearest-lots,
+:root[data-theme="pink"] .nearest-list li + li {
+  border-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .nearest-item,
+:root[data-theme="pink"] .saved-description,
+:root[data-theme="pink"] .saved-placeholder {
+  color: #8c6674;
+}
+
+:root[data-theme="pink"] .nearest-item:hover,
+:root[data-theme="pink"] .nearest-item:focus-visible {
+  background: #fbeef2;
+}
+
+:root[data-theme="pink"] .saved-placeholder {
+  border-color: #e8c3d0;
+}
+
+:root[data-theme="pink"] .user-chip {
+  background: #fbe6ee;
+  border-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .user-avatar {
+  background: #b9577a;
+}
+
+:root[data-theme="pink"] .user-email {
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .logout-button {
+  border-color: #b9577a;
+  color: #b9577a;
+}
+
+:root[data-theme="pink"] .logout-button:hover {
+  background: #b9577a;
+  color: white;
+}

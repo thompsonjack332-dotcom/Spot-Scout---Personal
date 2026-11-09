@@ -102,35 +102,35 @@
   background: #194682;
 }
 
-/* Dark mode preview for the profile page */
-.profile-page.dark {
+/* Dark mode for the profile page (applied app-wide via data-theme on <html>) */
+:root[data-theme="dark"] .profile-page {
   background: #17212e;
   color: #f0f4f8;
 }
 
-.profile-page.dark .top-bar {
+:root[data-theme="dark"] .profile-page .top-bar {
   background: #222e3c;
   border-color: #3e4b5d;
 }
 
-.profile-page.dark .logo,
-.profile-page.dark .profile-heading h2,
-.profile-page.dark .nav-item.active {
+:root[data-theme="dark"] .profile-page .logo,
+:root[data-theme="dark"] .profile-page .profile-heading h2,
+:root[data-theme="dark"] .profile-page .nav-item.active {
   color: #91baff;
 }
 
-.profile-page.dark .nav-item {
+:root[data-theme="dark"] .profile-page .nav-item {
   color: #cbd6e3;
 }
 
-.profile-page.dark .profile-value,
-.profile-page.dark .profile-theme-select {
+:root[data-theme="dark"] .profile-page .profile-value,
+:root[data-theme="dark"] .profile-page .profile-theme-select {
   background: #293748;
   color: #f0f4f8;
   border-color: #536174;
 }
 
-.profile-page.dark .profile-picture {
+:root[data-theme="dark"] .profile-page .profile-picture {
   background: #293748;
   color: #91baff;
   border-color: #91baff;
@@ -155,3 +155,61 @@
 this code was made using AI and Maverick looked over it to make sure there were no errors
 or bugs
 */
+/* Pink mode for the profile page: soft blush and dusty rose, not bright pink */
+:root[data-theme="pink"] .profile-page {
+  background: #fdf3f6;
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .profile-page .top-bar {
+  background: #fffafb;
+  border-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .profile-page .logo,
+:root[data-theme="pink"] .profile-page .profile-heading h2,
+:root[data-theme="pink"] .profile-page .nav-item.active {
+  color: #b9577a;
+  border-color: #b9577a;
+}
+
+:root[data-theme="pink"] .profile-page .nav-item:not(.active) {
+  color: #8c6674;
+}
+
+:root[data-theme="pink"] .profile-page .nav-item:not(.active):hover {
+  color: #b9577a;
+}
+
+:root[data-theme="pink"] .profile-page .profile-value,
+:root[data-theme="pink"] .profile-page .profile-theme-select {
+  background: #fffafb;
+  color: #4a2f3a;
+  border-color: #e8c3d0;
+}
+
+:root[data-theme="pink"] .profile-page .profile-picture {
+  background: #fbe6ee;
+  color: #b9577a;
+  border-color: #b9577a;
+}
+
+:root[data-theme="pink"] .profile-page .preferences-button {
+  background: #b9577a;
+}
+
+:root[data-theme="pink"] .profile-page .preferences-button:hover {
+  background: #9e4566;
+}
+
+/* Warning shown under the Theme dropdown when Pink (with glitter) is picked */
+.theme-warning {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #e8c3d0;
+  border-radius: 10px;
+  background: #fbe6ee;
+  color: #4a2f3a;
+  font-size: 14px;
+  text-align: left;
+}
