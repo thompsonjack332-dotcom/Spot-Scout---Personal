@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
@@ -11,6 +10,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import HomePage from "./pages/HomePage";
 import UserProfile from "./pages/userProfile";
+import StudentPreferences from "./features/preferences/preferencesPage";
+import { parkingLots } from "./data/parkingLots";
 import { getSavedTheme, applyTheme } from "./utils/theme";
 import { enableGlitter } from "./utils/glitter";
 
@@ -125,28 +126,3 @@ function App() {
           path="/profile"
           element={
             authenticated ? (
-              <UserProfile
-                user={user}
-                theme={theme}
-                onThemeChange={setTheme}
-                onLoggedOut={() => setUser(null)}
-              />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-
-        {/* Unknown routes */}
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-      </Routes>
-    </BrowserRouter>
-  );
-}
-
-export default App;
-//This was made using AI and the code provided by the teacher
-// bugs and errors were fixed by maverick and Adriana
