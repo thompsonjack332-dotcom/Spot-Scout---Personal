@@ -124,14 +124,13 @@ router.post('/login', authLimiter, async (req, res) => {
 router.get('/test', authMiddleware, async (req, res) => {
   try {
     // The JWT only holds id + username, so look up the email
-    const [rows] = await pool.execute(
-      'SELECT id, username, email FROM users WHERE id = ?',
+   const [rows] = await pool.execute(
+       'SELECT id, username, email, name, phone FROM users WHERE id = ?',
       [req.user.id]
-    );
+);
     const user = rows[0];
     if (!user) return res.status(401).json({ error: 'Account no longer exists' });
-
-    res.json({ ok: true, user: { id: user.id, username: user.username, email: user.email } });
+    res.json({ ok: true, user: { id: user.id, username: user.username, email: user.email, name: user.name, phone: user.phone } });
   } catch (error) {
     console.error('Error loading session user:', error);
     res.status(500).json({ error: 'Failed to load user' });
@@ -146,5 +145,45 @@ router.post('/logout', (_req, res) => {
   res.clearCookie('token', authCookieOptions());
   res.json({ message: 'Logged out' });
 });
+// Update the logged-in user's name and phone number
+router.patch('/profile', authMiddleware, async (req, res) => {
+  const { name, phone } = req.body ?? {};
 
+  if (
+    typeof name !== 'string' ||
+    typeof phone !== 'string' ||
+    name.trim().length === 0 ||
+    phone.trim().length === 0 ||
+    name.trim().length > 100 ||
+    phone.trim().length > 20
+  ) {
+    return res.status(400).json({
+      error: 'Invalid name or phone number'
+    });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      'UPDATE users SET name = ?, phone = ? WHERE id = ?',
+      [name.trim(), phone.trim(), req.user.id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        error: 'User not found'
+      });
+    }
+
+    res.json({
+      message: 'Profile updated successfully',
+      name: name.trim(),
+      phone: phone.trim()
+    });
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    res.status(500).json({
+      error: 'Failed to update profile'
+    });
+  }
+});
 export default router;

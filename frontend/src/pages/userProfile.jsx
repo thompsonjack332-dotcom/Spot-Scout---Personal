@@ -1,12 +1,58 @@
 import { NavLink, Link } from "react-router-dom";
 import "./mainPage.css";
 import "./userProfile.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import OwnerReportsView from "../features/userSpot/OwnerReportsView.jsx";
 import { reportServices } from "../features/userSpot/reportServices.js";
 
 function UserProfile({ user }) {
   const [theme, setTheme] = useState("light");
+
+  const [name, setName] = useState(user?.name ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setName(user?.name ?? "");
+    setPhone(user?.phone ?? "");
+  }, [user?.name, user?.phone]);
+
+    const handleSaveProfile = async () => {
+    if (!name.trim() || !phone.trim()) {
+      setMessage("Please enter your name and phone number.");
+      return;
+    }
+
+    setSaving(true);
+    setMessage("");
+
+    try {
+      const response = await fetch("/auth/profile", {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to update profile");
+      }
+
+      setMessage("Profile updated successfully!");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <main className={`profile-page ${theme === "dark" ? "dark" : ""}`}>
@@ -71,11 +117,32 @@ function UserProfile({ user }) {
           </div>
 
           <div className="profile-field">
-            <label>Phone Number</label>
-            <div className="profile-value">
-              {user?.phone ?? "Not provided"}
-            </div>
-          </div>
+  <label htmlFor="profile-name">Name</label>
+  <input
+    id="profile-name"
+    type="text"
+    className="profile-value"
+    value={name}
+    onChange={(e) => setName(e.target.value)}
+    maxLength={100}
+    placeholder="Enter your name"
+    required
+  />
+</div>
+
+<div className="profile-field">
+  <label htmlFor="profile-phone">Phone Number</label>
+  <input
+    id="profile-phone"
+    type="tel"
+    className="profile-value"
+    value={phone}
+    onChange={(e) => setPhone(e.target.value)}
+    maxLength={20}
+    placeholder="Enter your phone number"
+    required
+  />
+</div>
 
           <div className="profile-field">
             <label>Password</label>
@@ -99,10 +166,21 @@ function UserProfile({ user }) {
         </div>
 
         <div className="profile-bottom">
-          <Link to="/preferences" className="preferences-button">
-            Preferences
-          </Link>
-        </div>
+  <button
+    type="button"
+    className="preferences-button"
+    onClick={handleSaveProfile}
+    disabled={saving || !user}
+  >
+    {saving ? "Saving..." : "Save Profile"}
+  </button>
+
+  <Link to="/preferences" className="preferences-button">
+    Preferences
+  </Link>
+</div>
+
+{message && <p role="status">{message}</p>}
 
         {/* Show reports for the logged-in spot owner */}
         {user && (
