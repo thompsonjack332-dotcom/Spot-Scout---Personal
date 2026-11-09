@@ -11,3 +11,77 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,   -- bcrypt hash, never the plaintext password
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- =====================================================
+-- Parking Spots
+-- Stores parking locations displayed on the map.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS spots (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  address VARCHAR(255),
+  latitude DECIMAL(10, 8) NOT NULL,
+  longitude DECIMAL(11, 8) NOT NULL,
+  total_spaces INT DEFAULT 0,
+  available_spaces INT DEFAULT 0,
+  hourly_rate DECIMAL(8, 2) DEFAULT 0.00,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- Saved Spots
+-- Stores parking spots bookmarked by users.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS saved_spots (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  spot_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+  FOREIGN KEY (spot_id) REFERENCES spots(id)
+    ON DELETE CASCADE,
+
+  UNIQUE (user_id, spot_id)
+);
+
+-- =====================================================
+-- Reports
+-- Stores user-submitted parking reports.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  spot_id INT NOT NULL,
+  report_type VARCHAR(100) NOT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+  FOREIGN KEY (spot_id) REFERENCES spots(id)
+    ON DELETE CASCADE
+);
+
+-- =====================================================
+-- Preferences
+-- Stores individual user parking preferences.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS preferences (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  preferred_max_rate DECIMAL(8, 2),
+  notifications_enabled BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+);
