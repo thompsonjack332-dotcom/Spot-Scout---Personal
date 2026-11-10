@@ -9,7 +9,9 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(255) NOT NULL UNIQUE,
   username VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,   -- bcrypt hash, never the plaintext password
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  name VARCHAR(100),                     -- set on the profile page (PATCH /auth/profile)
+  phone VARCHAR(20)                      -- set on the profile page (PATCH /auth/profile)
 );
 
 
