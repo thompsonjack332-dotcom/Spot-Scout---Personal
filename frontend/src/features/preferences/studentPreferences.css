@@ -261,3 +261,187 @@ button:disabled {
     align-items: stretch;
   }
 }
+
+/* ---------- Themes (data-theme on <html> is set from the profile page) ---------- */
+
+/* Fill the whole screen behind the page, so the background follows the
+   chosen theme instead of the computer's own light/dark setting. */
+#root:has(.preferences-page) {
+  background: #f4f6f8;
+}
+
+/* The global h1/h2 colors follow the computer's setting, so pin them here */
+.preferences-header h1 {
+  color: inherit;
+}
+
+.preferences-card h2 {
+  color: inherit;
+}
+
+/* Dark mode */
+:root[data-theme="dark"] #root:has(.preferences-page) {
+  background: #17212e;
+}
+
+:root[data-theme="dark"] .preferences-page {
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .preferences-header {
+  background: #243a56;
+}
+
+:root[data-theme="dark"] .preferences-card {
+  background: #222e3c;
+  border-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .section-description,
+:root[data-theme="dark"] .form-field small,
+:root[data-theme="dark"] .favorite-list small {
+  color: #a9b6c6;
+}
+
+:root[data-theme="dark"] .form-field input,
+:root[data-theme="dark"] .form-field select,
+:root[data-theme="dark"] .add-favorite select {
+  color: #f0f4f8;
+  background: #293748;
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .favorite-count {
+  color: #91baff;
+  background: #293748;
+}
+
+:root[data-theme="dark"] .empty-state {
+  color: #a9b6c6;
+  background: #293748;
+}
+
+:root[data-theme="dark"] .favorite-list li {
+  border-bottom-color: #3e4b5d;
+}
+
+:root[data-theme="dark"] .primary-button {
+  color: #17212e;
+  background: #91baff;
+  border-color: #91baff;
+}
+
+:root[data-theme="dark"] .primary-button:hover {
+  background: #b3d0ff;
+}
+
+:root[data-theme="dark"] .secondary-button {
+  color: #91baff;
+  background: #222e3c;
+  border-color: #536174;
+}
+
+:root[data-theme="dark"] .secondary-button:hover {
+  background: #293748;
+}
+
+:root[data-theme="dark"] .remove-button {
+  color: #ff9ea5;
+  background: #222e3c;
+  border-color: #7a3f45;
+}
+
+:root[data-theme="dark"] .remove-button:hover {
+  background: #3a2a31;
+}
+
+:root[data-theme="dark"] .preferences-alert.error {
+  color: #ffc9cd;
+  background: #3a2a31;
+  border-color: #7a3f45;
+}
+
+:root[data-theme="dark"] .preferences-alert.success {
+  color: #bfeccc;
+  background: #1f3a2c;
+  border-color: #3f6e52;
+}
+
+/* Pink mode: soft blush and dusty rose, matching the other pages */
+:root[data-theme="pink"] #root:has(.preferences-page) {
+  background: #fdf3f6;
+}
+
+:root[data-theme="pink"] .preferences-page {
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .preferences-header {
+  background: #b9577a;
+}
+
+:root[data-theme="pink"] .eyebrow {
+  color: #fbe6ee;
+}
+
+:root[data-theme="pink"] .preferences-header p:last-child {
+  color: #fff3f7;
+}
+
+:root[data-theme="pink"] .preferences-card {
+  background: #fffafb;
+  border-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .section-description,
+:root[data-theme="pink"] .form-field small,
+:root[data-theme="pink"] .favorite-list small {
+  color: #8c6674;
+}
+
+:root[data-theme="pink"] .form-field input,
+:root[data-theme="pink"] .form-field select,
+:root[data-theme="pink"] .add-favorite select {
+  color: #4a2f3a;
+  background: #fffafb;
+  border-color: #e8c3d0;
+}
+
+:root[data-theme="pink"] .form-field input:focus,
+:root[data-theme="pink"] .form-field select:focus,
+:root[data-theme="pink"] .add-favorite select:focus {
+  outline-color: #e29ab4;
+}
+
+:root[data-theme="pink"] .favorite-count {
+  color: #b9577a;
+  background: #fbe6ee;
+}
+
+:root[data-theme="pink"] .empty-state {
+  color: #8c6674;
+  background: #fbe6ee;
+}
+
+:root[data-theme="pink"] .favorite-list li {
+  border-bottom-color: #f2d4de;
+}
+
+:root[data-theme="pink"] .primary-button {
+  background: #b9577a;
+  border-color: #b9577a;
+}
+
+:root[data-theme="pink"] .primary-button:hover {
+  background: #9e4566;
+}
+
+:root[data-theme="pink"] .secondary-button {
+  color: #b9577a;
+  background: #fffafb;
+  border-color: #e8c3d0;
+}
+
+:root[data-theme="pink"] .secondary-button:hover {
+  background: #fbe6ee;
+}
