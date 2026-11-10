@@ -28,9 +28,11 @@ function Login({ onLogin }) {
       );
 
        // Backend set the session cookie; now fetch who we are.
-      const loggedIn = await onLogin();
-      if (loggedIn) {
+      const sessionStatus = await onLogin();
+      if (sessionStatus === "ok") {
         navigate("/home", { replace: true });
+      } else if (sessionStatus === "server-error") {
+        setError("Signed in, but the server failed to load your account. Please try again later.");
       } else {
         setError("Signed in, but the session could not be loaded. Are cookies blocked?");
       }

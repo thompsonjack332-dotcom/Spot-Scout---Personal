@@ -17,18 +17,23 @@ import { enableGlitter } from "./utils/glitter";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
-// Ask the backend who is logged in. Returns the user, or null if not logged in.
+// Ask the backend who is logged in.
+// Returns { user, serverError }: user is null if not logged in, and
+// serverError is true when the backend itself failed (5xx or unreachable),
+// so callers can tell "not logged in" apart from "the server broke".
 async function fetchSessionUser() {
   try {
     const response = await fetch(`${API_URL}/auth/test`, {
       credentials: "include",
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      return { user: null, serverError: response.status >= 500 };
+    }
     const data = await response.json();
-    return data.user;
+    return { user: data.user, serverError: false };
   } catch (err) {
     console.error("Session check failed:", err);
-    return null;
+    return { user: null, serverError: true };
   }
 }
 
@@ -50,18 +55,20 @@ function App() {
 
   // Verify existing session when the application loads.
   useEffect(() => {
-    fetchSessionUser().then((sessionUser) => {
+    fetchSessionUser().then(({ user: sessionUser }) => {
       setUser(sessionUser);
       setCheckingAuth(false);
     });
   }, []);
 
   // Called by the Login page after a successful login.
-  // Returns true if the session could be loaded.
+  // Returns "ok", "no-session" (cookie missing, e.g. blocked),
+  // or "server-error" (the backend failed while loading the user).
   async function loadSession() {
-    const sessionUser = await fetchSessionUser();
+    const { user: sessionUser, serverError } = await fetchSessionUser();
     setUser(sessionUser);
-    return sessionUser !== null;
+    if (sessionUser) return "ok";
+    return serverError ? "server-error" : "no-session";
   }
 
   const authenticated = user !== null;
