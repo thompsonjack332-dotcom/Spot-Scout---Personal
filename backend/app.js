@@ -9,6 +9,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
+import preferencesRoutes from './routes/preferences.js';
 
 const app = express();
 
@@ -43,6 +44,9 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/auth', authRoutes);
+
+// Routes for retrieving and saving user preferences.
+app.use('/api/preferences', preferencesRoutes);
 
 // 404 for any route not matched above
 app.use((req, res) => {

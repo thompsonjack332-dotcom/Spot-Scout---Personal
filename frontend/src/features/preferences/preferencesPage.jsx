@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Preferences,
   InvalidPreferenceError,
@@ -6,6 +6,9 @@ import {
 } from "./userPreferences_review";
 import "./studentPreferences.css";
 import { useNavigate } from "react-router-dom";
+
+
+const API_URL = "http://localhost:5175";
 
 const DEFAULT_PERMIT_TYPES = [
   "standard",
@@ -25,7 +28,7 @@ export default function StudentPreferences({
   const navigate = useNavigate();
 
   // Parents should pass a `key` tied to the student so this resets on change.
-  const [preferences] = useState(() => {
+  const [preferences, setPreferences] = useState(() => {
     if (existingPreferences) return existingPreferences;
     if (student) return new Preferences(student);
     return null;
@@ -44,6 +47,70 @@ export default function StudentPreferences({
   const [selectedLot, setSelectedLot] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  // Track loading and database errors.
+  const [loading, setLoading] = useState(!existingPreferences);
+  const [loadFailed, setLoadFailed] = useState(false);
+
+
+  useEffect(() => {
+    if (existingPreferences || !student) {
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadPreferences() {
+    setLoading(true);
+    setLoadFailed(false);
+
+    try {
+      // Get the user's saved preferences from MySQL.
+      const response = await fetch(`${API_URL}/api/preferences`, {
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to load preferences.");
+      }
+
+      const saved = await response.json();
+
+      // Match saved favorite IDs to parking lots.
+      const favorites = saved.favoriteLotIds
+        .map((id) => parkingLots.find((lot) => lot.id === id))
+        .filter(Boolean);
+
+      // Restore the saved values.
+      const loaded = new Preferences(
+        student,
+        saved.budget,
+        saved.maxWalkTime,
+        favorites,
+        saved.permitType
+      );
+
+      if (!cancelled) {
+        setPreferences(loaded);
+        setForm(loaded.viewPreferences());
+      }
+      } catch (err) {
+      if (!cancelled) {
+        setError(err.message);
+        setLoadFailed(true);
+      }
+      } finally {
+      if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadPreferences();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [student, existingPreferences, parkingLots]);
+
 
   const updateForm = (field, value) => {
     setForm((previous) => ({
@@ -59,6 +126,7 @@ export default function StudentPreferences({
   };
 
   // Validate and apply the form values to the Preferences instance.
+    
   const handleSave = async (event) => {
     event.preventDefault();
     setError("");
@@ -70,43 +138,83 @@ export default function StudentPreferences({
     }
 
     try {
-      if (
-        form.budget === "" ||
-        !Number.isFinite(Number(form.budget)) ||
-        Number(form.budget) < 0
-      ) {
-        throw new InvalidPreferenceError(
-          "Budget must be a non-negative number."
-        );
-      }
+      const budget = Number(form.budget);
+      const walkTime = Number(form.maxWalkTime);
 
-      if (
-        form.maxWalkTime === "" ||
-        !Number.isInteger(Number(form.maxWalkTime)) ||
-        Number(form.maxWalkTime) < 0
-      ) {
-        throw new InvalidPreferenceError(
-          "Walking time must be a non-negative integer."
-        );
-      }
-
-      preferences.setBudget(Number(form.budget));
-      preferences.setMaxWalkTime(Number(form.maxWalkTime));
-      preferences.setPermitType(form.permitType);
-
-      const snapshot = preferences.viewPreferences();
-
-      // Optional callback for saving to your backend.
-      if (onSave) {
-        await onSave(snapshot);
-      }
-
-      refreshForm();
-      setSuccess("Your parking preferences have been saved.");
-    } catch (err) {
-      setError(err.message || "Unable to save preferences.");
+    // Validate the budget.
+    if (
+      form.budget === "" ||
+      !Number.isFinite(budget) ||
+      budget < 0 ||
+      budget > 999999.99 ||
+      Math.round(budget * 100) / 100 !== budget
+    ) {
+      throw new InvalidPreferenceError("Enter a valid budget (maximum 2 decimal places).");
     }
+
+    // Validate walking time.
+    if (
+      form.maxWalkTime === "" ||
+      !Number.isInteger(walkTime) ||
+      walkTime < 0 ||
+      walkTime > 2147483647
+    ) {
+      throw new InvalidPreferenceError("Enter a valid walking time.");
+    }
+
+    // Validate permit type.
+    if (!DEFAULT_PERMIT_TYPES.includes(form.permitType)) {
+      throw new InvalidPreferenceError("Invalid permit type.");
+    }
+
+    // Create preferences from the current form values.
+    const updated = new Preferences(
+      student,
+      budget,
+      walkTime,
+      form.favoriteLots,
+      form.permitType
+    );
+
+    const snapshot = updated.viewPreferences();
+    const favoriteLotIds = snapshot.favoriteLots.map((lot) => lot.id);
+
+    // Only numbered parking lots can be saved to MySQL.
+    if (favoriteLotIds.some((id) => !Number.isSafeInteger(id) || id < 1)) {
+      throw new InvalidPreferenceError("Invalid favorite parking lot.");
+    }
+
+    if (onSave) {
+      // Use a provided saving function if available.
+      await onSave(snapshot);
+    } else {
+      // Otherwise, save directly to the backend.
+      const response = await fetch(`${API_URL}/api/preferences`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          budget: snapshot.budget,
+          maxWalkTime: snapshot.maxWalkTime,
+          permitType: snapshot.permitType,
+          favoriteLotIds,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to save preferences.");
+      }
+    }
+
+    // Update the page after saving succeeds.
+    setPreferences(updated);
+    setForm(snapshot);
+    setSuccess("Your parking preferences have been saved.");
+  } catch (err) {
+    setError(err.message || "Unable to save preferences.");
+  }
   };
+
 
   // Add a lot using your existing Preferences class.
   const handleAddFavorite = () => {
@@ -131,7 +239,11 @@ export default function StudentPreferences({
     try {
       const added = preferences.addFavoriteLot(lot);
 
-      refreshForm();
+      // Update favorites without clearing other unsaved changes.
+      setForm((previous) => ({
+        ...previous,
+        favoriteLots: preferences.favoriteLots,
+      }));
       setSelectedLot("");
 
       if (added) {
@@ -158,7 +270,11 @@ export default function StudentPreferences({
 
     try {
       preferences.removeFavoriteLot(lot);
-      refreshForm();
+      // Update favorites without clearing other unsaved changes.
+      setForm((previous) => ({
+        ...previous,
+        favoriteLots: preferences.favoriteLots,
+      }));
       setSuccess("Favorite parking lot removed.");
     } catch (err) {
       setError(err.message);
@@ -178,14 +294,32 @@ export default function StudentPreferences({
     setSuccess("Preferences have been reset.");
   };
 
-  if (!preferences) {
+  
+  // Wait until saved preferences are loaded.
+  if (loading) {
     return (
       <main className="preferences-page">
-        <h1>Student Parking Preferences</h1>
-        <p>Please provide a student account to continue.</p>
+        <p>Loading parking preferences...</p>
       </main>
     );
   }
+
+  // Don't overwrite saved data if loading failed.
+  if (loadFailed) {
+    return (
+      <main className="preferences-page">
+        <p role="alert">{error}</p>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={() => navigate("/home")}
+        >
+          Back to Main Page
+        </button>
+      </main>
+    );
+  }
+
 
   return (
     <main className="preferences-page">
