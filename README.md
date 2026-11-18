@@ -13,13 +13,11 @@ John Jarman
 Follow these steps to set up and run the frontend application locally:
 1. open terminal and type:
  a) cd backend 
- b) npm install 
- c) node src/server.js
+ b) npm run dev
 
 2. open a different terminal and type:
 a) cd frontend
-b) npm install
-c) npm run dev
+b) npm run dev
 
 3. Login and password:
 Username: example

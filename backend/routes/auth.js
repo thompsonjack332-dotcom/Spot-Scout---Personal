@@ -42,12 +42,26 @@ const authLimiter = rateLimit({
  */
 router.post('/register', authLimiter, async (req, res) => {
   // req.body is undefined unless the request was sent as JSON
-  const { email, username, password } = req.body ?? {};
-  if (!email || !username || !password) {
-    return res.status(400).json({ error: 'email, username, and password are required' });
+  const { email, username, name, phone, password } = req.body ?? {};
+  if (!email || !username || !password || !name || !phone) {
+    return res.status(400).json({ error: 'email, username, phone number, name, and password are required' });
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
     return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+  }
+
+  // Validate the name and phone number.
+  const phoneNumber = phone.trim();
+  const phoneDigits = phoneNumber.replace(/\D/g, '');
+
+  if (
+    name.trim().length > 100 ||
+    phoneNumber.length > 20 ||
+    !/^\+?[\d\s().-]+$/.test(phoneNumber) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    return res.status(400).json({ error: 'Invalid name or phone number' });
   }
 
   try {
@@ -55,8 +69,8 @@ router.post('/register', authLimiter, async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     await pool.execute(
-      'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
-      [username, email, passwordHash]
+      'INSERT INTO users (username, email, password_hash, name, phone) VALUES (?, ?, ?, ?, ?)',
+      [username, email, passwordHash, name.trim(), phone.trim()]
     );
 
     res.status(201).json({ message: 'User registered successfully' });
