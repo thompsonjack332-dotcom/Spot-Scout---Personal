@@ -48,13 +48,14 @@ export default function StudentPreferences({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   // Track loading and database errors.
-  const [loading, setLoading] = useState(!existingPreferences);
+  // Only load from the server when no preferences were passed in and a student is set.
+  const [loading, setLoading] = useState(!existingPreferences && Boolean(student));
   const [loadFailed, setLoadFailed] = useState(false);
 
 
   useEffect(() => {
+    // Nothing to load: `loading` already started as false for this case.
     if (existingPreferences || !student) {
-      setLoading(false);
       return;
     }
 
