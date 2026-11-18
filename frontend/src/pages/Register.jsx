@@ -5,6 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 import "./Login.css";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+const MIN_PASSWORD_LENGTH = 8;
 
 function Register() {
   const [email, setEmail] = useState("");
@@ -14,7 +15,9 @@ function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+
   const navigate = useNavigate();
+  
 
   async function handleRegister(e) {
     e.preventDefault();
@@ -25,8 +28,8 @@ function Register() {
       return;
     }
 
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
@@ -101,7 +104,7 @@ function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               required
             />
           </div>
