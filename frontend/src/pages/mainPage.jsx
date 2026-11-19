@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import ParkingMap from "../components/parkingMap.jsx";
 import { parkingSpots } from "../components/parkingSpots.js";
 import { parkingLots } from "../data/parkingLots.js";
-import { searchPlace, findNearestLots } from "../utils/locationSearch.js";
+import { searchPlace, findNearestLots, filterLotsByBudget, filterLotsByWalkTime } from "../utils/locationSearch.js";
 import AddSpotModal from "../features/userSpot/AddSpotModal.jsx";
 import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
@@ -13,7 +13,8 @@ import "./shareButton.css";
 // returns a real user. Once login is wired in, use that user instead.
 // The user needs a userID and a savedLocations array.
 
-function MainPage({ onLogout, user }) {
+
+function MainPage({ onLogout, user, userPreferences }) {
   // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
   const {
     isOpen,
@@ -37,6 +38,28 @@ function MainPage({ onLogout, user }) {
   const [searchMessage, setSearchMessage] = useState("");
   const [selectedLot, setSelectedLot] = useState(null);
 
+  useEffect(() => {
+  if (!searchResult) {
+    return;
+  }
+
+  const matchingLots = userPreferences
+    ? filterLotsByWalkTime(
+        filterLotsByBudget(parkingLots, userPreferences.budget),
+        searchResult,
+        userPreferences.maxWalkTime
+      )
+    : parkingLots;
+
+ setNearestLots(
+  findNearestLots(
+    searchResult,
+    matchingLots,
+    3,
+    userPreferences?.favoriteLots ?? []
+  )
+);
+}, [searchResult, userPreferences]);
   async function handleSearch(event) {
     event.preventDefault();
 
@@ -56,9 +79,10 @@ function MainPage({ onLogout, user }) {
         return;
       }
 
-      setSearchResult(place);
-      setNearestLots(findNearestLots(place, parkingLots));
-      setSelectedLot(null);
+     
+setSearchResult(place);
+setSelectedLot(null);
+
     } catch {
       setSearchMessage("Location search is unavailable right now. Try again shortly.");
     } finally {
@@ -74,7 +98,7 @@ function MainPage({ onLogout, user }) {
         <nav className="top-navigation" aria-label="Main navigation">
           <NavLink to="/home" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>Main Page</NavLink>
           <NavLink to="/profile" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>User Profile</NavLink>
-
+          <NavLink to="/preferences" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>Parking Preferences</NavLink>
           {/* Signed-in user chip: initial in a circle, email beside it */}
           <div className="user-chip" title={`Logged in as ${user?.email ?? ""}`}>
             <span className="user-avatar" aria-hidden="true">
@@ -107,16 +131,28 @@ function MainPage({ onLogout, user }) {
               <p className="search-message" role="status">
                 {searchMessage}
               </p>
-            )}
+           )}
           </form>
 
           <div className="map-placeholder">
-            <ParkingMap
-              userSpots={userSpots}
-              focus={focus}
-              searchResult={searchResult}
-              selectedLot={selectedLot}
-            />
+              <ParkingMap
+                userSpots={userSpots}
+                focus={focus}
+                searchResult={searchResult}
+                selectedLot={selectedLot}
+                
+                  visibleLots={
+                    userPreferences
+                      ? searchResult
+                        ? filterLotsByWalkTime(
+                            filterLotsByBudget(parkingLots, userPreferences.budget),
+                            searchResult,
+                            userPreferences.maxWalkTime
+                          )
+                        : filterLotsByBudget(parkingLots, userPreferences.budget)
+                      : parkingLots
+                  }
+              />
           </div>
 
           
@@ -146,7 +182,11 @@ function MainPage({ onLogout, user }) {
               <p className="saved-description">
                 Closest lots to {searchResult.name.split(",")[0]}
               </p>
-
+              {nearestLots.length === 0 && (
+                <p className="saved-description">
+                  No parking lots match your current preferences.
+                </p>
+              )}
               <ul className="nearest-list">
                 {nearestLots.map((lot) => (
                   <li key={lot.id}>

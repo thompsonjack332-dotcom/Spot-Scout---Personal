@@ -29,6 +29,7 @@ export const parkingLots = [
     price: "$0.75/hour",
     hours: "Open 24/7",
     type: "garage",
+    permitRequirement: "No permit required for hourly public parking",
   },
   {
     id: 2,
@@ -38,6 +39,7 @@ export const parkingLots = [
     price: "$0.75/hour (6 AM–6 PM), $1.00/hour (6 PM–6 AM)",
     hours: "Open 24/7",
     type: "garage",
+    permitRequirement: "No permit required for hourly public parking",
   },
   {
     id: 3,
@@ -47,6 +49,7 @@ export const parkingLots = [
     price: "Check posted rates",
     hours: "Open 24/7",
     type: "garage",
+    permitRequirement: "Not specified",
   },
   {
     id: 4,
@@ -56,6 +59,7 @@ export const parkingLots = [
     price: "$0.75/hour",
     hours: "Open 24/7",
     type: "garage",
+    permitRequirement: "No permit required for hourly public parking",
   },
   {
     id: 5,
@@ -65,6 +69,7 @@ export const parkingLots = [
     price: "$0.75/hour",
     hours: "Metered parking; check posted restrictions",
     type: "surface lot",
+    permitRequirement: "No permit required for metered public parking",
   },
   {
     id: 6,
@@ -74,6 +79,7 @@ export const parkingLots = [
     price: "$1.50/hour; free weekends",
     hours: "Enforced Mon–Fri, 6 AM–6 PM",
     type: "garage",
+    permitRequirement: "No permit required for short-term paid parking; follow posted restrictions",
   },
   {
     id: 7,
@@ -83,6 +89,7 @@ export const parkingLots = [
     price: "$1.25/hour; free weekends",
     hours: "Enforced Mon–Fri, 6 AM–6 PM",
     type: "surface lot",
+    permitRequirement: "No permit required for short-term paid parking; follow posted restrictions",
   },
 ];
 

@@ -5,6 +5,9 @@
  * External parking and routing APIs are injected as dependencies.
  */
 
+
+import { filterLotsByBudget } from "../../utils/locationSearch.js";
+
 const MAX_FAVORITES = 5;
 
 // A lot is identified by its ID, or by its name if it has no ID.
@@ -41,10 +44,11 @@ class Preferences {
 
   constructor(
     student,
-    budget = 0,
-    walkTime = 0,
+    budget = null,
+    walkTime = null,
     favorites = [],
     permitType = "standard"
+
   ) {
     if (!student) {
       throw new InvalidPreferenceError(
@@ -65,8 +69,8 @@ class Preferences {
     }
 
     this.#student = student;
-    this.#budget = 0;
-    this.#walkTime = 0;
+    this.#budget = null;
+    this.#walkTime = null;
     this.#permitType = "standard";
     this.#favoriteLots = [];
 
@@ -99,36 +103,47 @@ class Preferences {
     return this.#favoriteLots.map((lot) => ({ ...lot }));
   }
 
-  // Set the maximum daily parking budget (0 means free lots only).
+  
+// Set the maximum hourly parking price (0 means free lots only).
 
   setBudget(budget) {
-    if (
-      typeof budget !== "number" ||
-      !Number.isFinite(budget) ||
-      budget < 0
-    ) {
-      throw new InvalidPreferenceError(
-        "Budget must be a non-negative number."
-      );
-    }
-
-    this.#budget = budget;
+  if (budget === null) {
+    this.#budget = null;
+    return;
   }
+
+  if (
+    typeof budget !== "number" ||
+    !Number.isFinite(budget) ||
+    budget < 0
+  ) {
+    throw new InvalidPreferenceError(
+      "Budget must be a non-negative number."
+    );
+  }
+
+  this.#budget = budget;
+}
 
   // Set the maximum walking time in minutes.
 
-  setMaxWalkTime(minutes) {
-    if (
-      !Number.isInteger(minutes) ||
-      minutes < 0
-    ) {
-      throw new InvalidPreferenceError(
-        "Walking time must be a non-negative integer."
-      );
-    }
-
-    this.#walkTime = minutes;
+ setMaxWalkTime(minutes) {
+  if (minutes === null) {
+    this.#walkTime = null;
+    return;
   }
+
+  if (
+    !Number.isInteger(minutes) ||
+    minutes < 0
+  ) {
+    throw new InvalidPreferenceError(
+      "Walking time must be a non-negative integer."
+    );
+  }
+
+  this.#walkTime = minutes;
+}
 
   // Set the student's permit type.
 
@@ -199,11 +214,11 @@ class Preferences {
   // Reset preferences to their initial values.
 
   resetPreferences() {
-    this.#budget = 0;
-    this.#walkTime = 0;
-    this.#permitType = "standard";
-    this.#favoriteLots = [];
-  }
+  this.#budget = null;
+  this.#walkTime = null;
+  this.#permitType = "standard";
+  this.#favoriteLots = [];
+}
 
   // Return a read-only snapshot for suggestion code.
 
@@ -281,26 +296,12 @@ class ParkingSuggestionService {
     // Check permit compatibility, price, and walking time.
     const eligibleLots = await Promise.all(
       lots.map(async (lot) => {
-        if (
-          typeof lot.pricePerDay !== "number" ||
-          !Number.isFinite(lot.pricePerDay) ||
-          lot.pricePerDay < 0 ||
-          lot.pricePerDay > prefs.budget
-        ) {
-          return null;
-        }
+          const affordableLots = filterLotsByBudget([lot], prefs.budget);
 
-        // Permit match ignores upper/lower case.
-        if (
-          Array.isArray(lot.permitTypes) &&
-          !lot.permitTypes.some(
-            (p) =>
-              String(p).toLowerCase() ===
-              prefs.permitType.toLowerCase()
-          )
-        ) {
-          return null;
-        }
+          if (affordableLots.length === 0) {
+            return null;
+          }
+        
 
         // If one route lookup fails, skip that lot instead of
         // failing the whole search.
@@ -318,7 +319,7 @@ class ParkingSuggestionService {
         if (
           !Number.isFinite(walkTime) ||
           walkTime < 0 ||
-          walkTime > prefs.maxWalkTime
+          (prefs.maxWalkTime != null && walkTime > prefs.maxWalkTime)
         ) {
           return null;
         }

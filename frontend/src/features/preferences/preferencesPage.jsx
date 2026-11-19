@@ -25,17 +25,32 @@ export default function StudentPreferences({
   const navigate = useNavigate();
 
   // Parents should pass a `key` tied to the student so this resets on change.
+  
   const [preferences] = useState(() => {
-    if (existingPreferences) return existingPreferences;
-    if (student) return new Preferences(student);
-    return null;
+    if (!student) return null;
+
+    const prefs = new Preferences(
+      student,
+      null,
+      null,
+      existingPreferences?.favoriteLots ?? []
+    );
+
+   if (existingPreferences) {
+      prefs.setBudget(existingPreferences.budget ?? null);
+      prefs.setMaxWalkTime(existingPreferences.maxWalkTime ?? null);
+      prefs.setPermitType(existingPreferences.permitType ?? "standard");
+    }
+
+    return prefs;
   });
+
 
   const [form, setForm] = useState(() =>
     preferences?.viewPreferences() ?? {
       student: null,
-      budget: 0,
-      maxWalkTime: 0,
+      budget: null,
+      maxWalkTime: null,
       permitType: "standard",
       favoriteLots: [],
     }
@@ -71,27 +86,38 @@ export default function StudentPreferences({
 
     try {
       if (
-        form.budget === "" ||
-        !Number.isFinite(Number(form.budget)) ||
-        Number(form.budget) < 0
-      ) {
+        form.budget !== "" &&
+        form.budget !== null &&
+       (!Number.isFinite(Number(form.budget)) ||
+        Number(form.budget) < 0)
+) {
         throw new InvalidPreferenceError(
-          "Budget must be a non-negative number."
+          "Maximum hourly price must be a non-negative number."
         );
       }
 
       if (
-        form.maxWalkTime === "" ||
-        !Number.isInteger(Number(form.maxWalkTime)) ||
-        Number(form.maxWalkTime) < 0
-      ) {
+        form.maxWalkTime !== "" &&
+        form.maxWalkTime !== null &&
+        (!Number.isInteger(Number(form.maxWalkTime)) ||
+          Number(form.maxWalkTime) < 0)
+          ) {
         throw new InvalidPreferenceError(
           "Walking time must be a non-negative integer."
         );
       }
 
-      preferences.setBudget(Number(form.budget));
-      preferences.setMaxWalkTime(Number(form.maxWalkTime));
+      preferences.setBudget(
+          form.budget === "" || form.budget === null
+            ? null
+            : Number(form.budget)
+        );
+
+        preferences.setMaxWalkTime(
+          form.maxWalkTime === "" || form.maxWalkTime === null
+            ? null
+            : Number(form.maxWalkTime)
+        );
       preferences.setPermitType(form.permitType);
 
       const snapshot = preferences.viewPreferences();
@@ -109,7 +135,7 @@ export default function StudentPreferences({
   };
 
   // Add a lot using your existing Preferences class.
-  const handleAddFavorite = () => {
+  const handleAddFavorite = async () => {
     setError("");
     setSuccess("");
 
@@ -130,6 +156,10 @@ export default function StudentPreferences({
 
     try {
       const added = preferences.addFavoriteLot(lot);
+
+      if (added && onSave) {
+        await onSave(preferences.viewPreferences());
+      }
 
       refreshForm();
       setSelectedLot("");
@@ -152,31 +182,47 @@ export default function StudentPreferences({
   };
 
   // Remove a lot using its ID or name.
-  const handleRemoveFavorite = (lot) => {
+  const handleRemoveFavorite = async (lot) => {
     setError("");
     setSuccess("");
 
     try {
       preferences.removeFavoriteLot(lot);
-      refreshForm();
-      setSuccess("Favorite parking lot removed.");
+
+    if (onSave) {
+      await onSave(preferences.viewPreferences());
+    }
+    refreshForm();
+    setSuccess("Favorite parking lot removed.");
     } catch (err) {
       setError(err.message);
     }
   };
 
   // Restore the defaults defined in your Preferences class.
-  const handleReset = () => {
-    if (!preferences) {
-      setError("A student account is required.");
-      return;
+  
+const handleReset = async () => {
+  if (!preferences) {
+    setError("A student account is required.");
+    return;
+  }
+
+  try {
+    preferences.resetPreferences();
+    const snapshot = preferences.viewPreferences();
+
+    if (onSave) {
+      await onSave(snapshot);
     }
 
-    preferences.resetPreferences();
     refreshForm();
     setError("");
     setSuccess("Preferences have been reset.");
-  };
+  } catch (err) {
+    setError(err.message || "Unable to reset preferences.");
+  }
+};
+
 
   if (!preferences) {
     return (
@@ -219,23 +265,23 @@ export default function StudentPreferences({
         <section className="preferences-card">
           <h2>Parking limits</h2>
           <p className="section-description">
-            Set your daily budget and preferred walking time.
+            Set your maximum hourly parking price and preferred walking time.
           </p>
 
           <div className="form-field">
             <label htmlFor="budget">
-              Maximum daily budget ($)
+               Maximum price per hour ($)
             </label>
             <input
               id="budget"
               type="number"
               min="0"
               step="0.01"
-              value={form.budget}
+              value={form.budget ?? ""}
               onChange={(event) =>
                 updateForm("budget", event.target.value)
               }
-              required
+    
             />
             <small>
               Enter 0 if you only want free parking lots.
@@ -251,11 +297,11 @@ export default function StudentPreferences({
               type="number"
               min="0"
               step="1"
-              value={form.maxWalkTime}
+              value={form.maxWalkTime ?? ""}
               onChange={(event) =>
                 updateForm("maxWalkTime", event.target.value)
               }
-              required
+            
             />
             <small>
               Only lots within this walking time will qualify.

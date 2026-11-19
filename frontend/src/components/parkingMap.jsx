@@ -71,7 +71,8 @@ function FlyToLot({ lot, markerRefs }) {
 // focus: [lat, lng] to fly to after a spot is added
 // searchResult: the place returned by the location search, if any
 // selectedLot: a lot clicked in the Nearest Parking list, if any
-function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null }) {
+
+function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null, visibleLots = parkingLots }) {
   // Lot markers by lot id, so a selected lot's popup can be opened
   const markerRefs = useRef({});
 
@@ -134,22 +135,26 @@ const reason = window.prompt(
       <FlyToLot lot={selectedLot} markerRefs={markerRefs} />
 
       {/* Official parking lots */}
-      {parkingLots.map((lot) => (
+      
+        {visibleLots.map((lot) => (
         <Marker
           key={lot.id}
           position={[lot.lat, lot.lng]}
           ref={(marker) => {
             markerRefs.current[lot.id] = marker;
           }}
-        >
-          <Popup closeButton={true} autoClose={true} autoPan={true}>
-            <div>
-              <h3>{lot.name}</h3>
-              <p><strong>Price:</strong> {lot.price}</p>
-              <p><strong>Hours:</strong> {lot.hours}</p>
-              <p><strong>Type:</strong> {lot.type}</p>
-            </div>
-          </Popup>
+        >   
+      <Popup closeButton={true} autoClose={true} autoPan={true}>
+        <div>
+          <h3>{lot.name}</h3>
+          <p><strong>Price:</strong> {lot.price}</p>
+          <p><strong>Hours:</strong> {lot.hours}</p>
+          <p><strong>Type:</strong> {lot.type}</p>
+          <p>
+            <strong>Permit:</strong> {lot.permitRequirement ?? "Not specified"}
+          </p>
+        </div>
+      </Popup>
         </Marker>
       ))}
 
