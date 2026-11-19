@@ -77,10 +77,14 @@ CREATE TABLE IF NOT EXISTS reports (
 -- Stores individual user parking preferences.
 -- =====================================================
 
+-- Create a table to store each user's parking preferences.
 CREATE TABLE IF NOT EXISTS preferences (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL UNIQUE,
   preferred_max_rate DECIMAL(8, 2),
+  max_walk_time INT NOT NULL DEFAULT 0,
+  permit_type VARCHAR(20) NOT NULL DEFAULT 'standard',
+  favorite_lot_ids JSON NULL,
   notifications_enabled BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 

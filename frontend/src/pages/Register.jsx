@@ -5,28 +5,49 @@ import { useNavigate, Link } from "react-router-dom";
 import "./Login.css";
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+const MIN_PASSWORD_LENGTH = 8;
 
 function Register() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+
   const navigate = useNavigate();
+  
 
   async function handleRegister(e) {
     e.preventDefault();
     setError("");
 
-    if (!email.trim() || !username.trim() || !password) {
-      setError("Please complete all fields.");
-      return;
-    }
+    // Make sure all fields are completed.
+  if (!email.trim() || !username.trim() || !name.trim() ||
+    !phone.trim() || !password || !confirmPassword) {
+    setError("Please complete all fields.");
+    return;
+  }
 
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+  // Validate the user's name.
+  if (name.trim().length > 100) {
+    setError("Name must be 100 characters or fewer.");
+    return;
+  }
+
+  // Validate phone number characters and length.
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!/^\+?[\d\s().-]+$/.test(phone) ||
+    phoneDigits.length < 7 || phoneDigits.length > 15) {
+    setError("Please enter a valid phone number.");
+    return;
+  }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
@@ -42,6 +63,8 @@ function Register() {
       await axios.post(`${API_URL}/auth/register`, {
         email: email.trim(),
         username: username.trim(),
+        name: name.trim(),
+        phone: phone.trim(),
         password,
       });
 
@@ -92,6 +115,37 @@ function Register() {
             />
           </div>
 
+          {/* Full Name */}
+          <div className="form-group">
+            <label htmlFor="register-name">Full Name</label>
+            <input
+              id="register-name"
+              type="text"
+              placeholder="Enter your full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              maxLength={100}
+              required
+            />
+          </div>
+
+          {/* Phone Number */}
+          <div className="form-group">
+            <label htmlFor="register-phone">Phone Number</label>
+            <input
+              id="register-phone"
+              type="tel"
+              placeholder="Enter your phone number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              autoComplete="tel"
+              maxLength={20}
+              required
+            />
+          </div>
+
+
           <div className="form-group">
             <label htmlFor="register-password">Password</label>
             <input
@@ -101,7 +155,7 @@ function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               required
             />
           </div>
