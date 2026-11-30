@@ -40,8 +40,34 @@ async function fetchSessionUser() {
 function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [theme, setTheme] = useState(getSavedTheme);
+  const [theme, setTheme] = useState(getSavedTheme); 
+  const [userPreferences, setUserPreferences] = useState(null);
 
+  // Load the logged-in user's saved preferences.
+useEffect(() => {
+  if (!user?.id) {
+    setUserPreferences(null);
+    return;
+  }
+
+  const saved = localStorage.getItem(`parkingPreferences:${user.id}`);
+
+  try {
+    setUserPreferences(saved ? JSON.parse(saved) : null);
+  } catch {
+    setUserPreferences(null);
+  }
+}, [user?.id]);
+
+// Save preferences when the user clicks Save Preferences.
+function saveUserPreferences(preferences) {
+  localStorage.setItem(
+    `parkingPreferences:${user.id}`,
+    JSON.stringify(preferences)
+  );
+
+  setUserPreferences(preferences);
+}
   // Apply the theme to the whole app whenever it changes.
   useEffect(() => {
     applyTheme(theme);
@@ -121,8 +147,12 @@ function App() {
           path="/home"
           element={
             authenticated ? (
-              <HomePage user={user} onLoggedOut={() => setUser(null)} />
-            ) : (
+            <HomePage
+              user={user}
+              userPreferences={userPreferences}
+              onLoggedOut={() => setUser(null)}
+            />
+            )  : (
               <Navigate to="/login" replace />
             )
           }
@@ -149,12 +179,14 @@ function App() {
         <Route
           path="/preferences"
           element={
-            authenticated ? (
-              <StudentPreferences
-                key={user.id}
-                student={user.id}
-                parkingLots={parkingLots}
-              />
+            authenticated ? (              
+           <StudentPreferences
+              key={`${user.id}-${userPreferences ? "saved" : "default"}`}
+              student={user.id}
+              parkingLots={parkingLots}
+              preferences={userPreferences}
+              onSave={saveUserPreferences}
+            />
             ) : (
               <Navigate to="/login" replace />
             )

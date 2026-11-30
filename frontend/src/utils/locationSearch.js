@@ -66,9 +66,74 @@ export function distanceInMiles(from, to) {
 }
 
 // Return the closest lots to a point, each with an added distance field
-export function findNearestLots(point, lots, count = 3) {
+export function findNearestLots(point, lots, count = 3, favoriteLots = []) {
+  const favoriteIds = new Set(
+    favoriteLots.map((lot) => lot.id ?? lot.name)
+  );
+
   return lots
     .map((lot) => ({ ...lot, distance: distanceInMiles(point, lot) }))
-    .sort((a, b) => a.distance - b.distance)
+    .sort((a, b) => {
+      const aFavorite = favoriteIds.has(a.id ?? a.name);
+      const bFavorite = favoriteIds.has(b.id ?? b.name);
+
+      if (aFavorite !== bFavorite) {
+        return aFavorite ? -1 : 1;
+      }
+
+      return a.distance - b.distance;
+    })
     .slice(0, count);
+}
+// Return parking lots that meet the user's maximum hourly price.
+// Lots with unknown prices are excluded.
+export function filterLotsByBudget(lots, budget) {
+    if (budget == null) {
+    return lots;
+  }
+  return lots.filter((lot) => {
+    if (typeof lot.price !== "string") {
+      return false;
+    }
+  
+    // Extract all hourly rates listed for the parking lot.
+   
+
+    const rates = [...lot.price.matchAll(/\$(\d+(?:\.\d+)?)\/hour/g)];
+
+    if (rates.length === 0) {
+      return false;
+    }
+
+    // Use the highest listed hourly rate.
+    const highestRate = Math.max(
+      ...rates.map((match) => Number(match[1]))
+    );
+
+    return highestRate <= budget;
+  });
+}
+
+ // Estimate walking time using straight-line distance.
+ // Assumes a walking speed of 3 miles per hour.
+ export function estimatedWalkingMinutes(from, to) {
+   const distance = distanceInMiles(from, to);
+   return (distance / 3) * 60;
+ }
+
+
+// Return lots within the user's estimated maximum walking time.
+export function filterLotsByWalkTime(lots, destination, maxWalkTime) {
+    if (maxWalkTime == null) {
+    return lots;
+  }
+  return lots.filter((lot) => {
+    const walkingMinutes = estimatedWalkingMinutes(lot, destination);
+    return walkingMinutes <= maxWalkTime;
+  });
+}
+
+// Permit type is informational only and does not filter parking lots.
+export function filterLotsByPermit(lots, permitType) {
+  return lots;
 }
