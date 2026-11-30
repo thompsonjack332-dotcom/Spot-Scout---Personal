@@ -23,6 +23,13 @@ b) npm run dev
 Username: example
 Password: Password123!
 
+4. To make your account an admin (so you can review shared spots), open a
+terminal and type (replace `<username>` with your username):
+a) cd backend
+b) `npm run make-admin -- <username>`
+
+Then log out and back in. See **Admin Accounts** below for details.
+
 ## Admin Accounts
 
 Admins can review the parking spots users share (the **Admin** link in the
