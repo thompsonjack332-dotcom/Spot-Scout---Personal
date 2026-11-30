@@ -183,7 +183,7 @@ describe('GET /auth/test', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({
       ok: true,
-      user: { id: 1, username: USER.username, email: USER.email, name: null, phone: null },
+      user: { id: 1, username: USER.username, email: USER.email, name: null, phone: null, isAdmin: false },
     });
   });
 

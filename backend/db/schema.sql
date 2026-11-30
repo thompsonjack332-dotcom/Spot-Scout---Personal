@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,   -- bcrypt hash, never the plaintext password
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   name VARCHAR(100),                     -- set on the profile page (PATCH /auth/profile)
-  phone VARCHAR(20)                      -- set on the profile page (PATCH /auth/profile)
+  phone VARCHAR(20),                     -- set on the profile page (PATCH /auth/profile)
+  role VARCHAR(20) NOT NULL DEFAULT 'user' -- 'user' or 'admin' (set with: npm run make-admin -- <username>)
 );
 
 
@@ -30,6 +31,33 @@ CREATE TABLE IF NOT EXISTS spots (
   available_spaces INT DEFAULT 0,
   hourly_rate DECIMAL(8, 2) DEFAULT 0.00,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- User Spots
+-- Parking spots shared by users (POST /api/spots).
+-- Admins review them at /api/admin/spots: approve real
+-- spots, delete fake ones or ones with abusive text.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS user_spots (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  latitude DECIMAL(10, 8) NOT NULL,
+  longitude DECIMAL(11, 8) NOT NULL,
+  price DECIMAL(8, 2) NOT NULL DEFAULT 0.00,
+  hours VARCHAR(100) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',  -- 'pending' or 'approved'
+  reviewed_by INT NULL,
+  reviewed_at TIMESTAMP NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+  FOREIGN KEY (reviewed_by) REFERENCES users(id)
+    ON DELETE SET NULL
 );
 
 -- =====================================================

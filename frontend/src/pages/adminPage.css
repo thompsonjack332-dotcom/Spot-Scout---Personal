@@ -1,0 +1,209 @@
+/* Admin review page. Builds on the profile page styles (userProfile.css). */
+
+.admin-heading h2 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  color: #2457a7;
+}
+
+.admin-heading p {
+  margin: 0 0 20px;
+  max-width: 640px;
+  line-height: 1.5;
+}
+
+.admin-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-filter {
+  padding: 8px 16px;
+  border: 1px solid #d5dce5;
+  border-radius: 999px;
+  background: white;
+  color: #243247;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin-filter.active {
+  background: #2457a7;
+  border-color: #2457a7;
+  color: white;
+  font-weight: bold;
+}
+
+.admin-message {
+  margin: 0 0 16px;
+  font-weight: bold;
+}
+
+.admin-empty {
+  padding: 30px;
+  border: 1px dashed #d5dce5;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.admin-spot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-spot {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  border: 1px solid #d5dce5;
+  border-radius: 10px;
+  background: white;
+}
+
+.admin-spot-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-spot-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.admin-spot-title h3 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere; /* long user-written names must not break the layout */
+}
+
+.admin-status {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.admin-status.pending {
+  background: #fff3d6;
+  color: #7a5200;
+}
+
+.admin-status.approved {
+  background: #dff3e4;
+  color: #1d6b34;
+}
+
+.admin-spot-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.admin-spot-details dt {
+  font-weight: bold;
+}
+
+.admin-spot-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-spot-details a {
+  color: #2457a7;
+}
+
+.admin-spot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-approve,
+.admin-delete {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-approve {
+  background: #1d7a3d;
+}
+
+.admin-approve:hover {
+  background: #155c2d;
+}
+
+.admin-delete {
+  background: #b42323;
+}
+
+.admin-delete:hover {
+  background: #8d1b1b;
+}
+
+.admin-approve:disabled,
+.admin-delete:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .admin-spot {
+    flex-direction: column;
+  }
+
+  .admin-spot-actions {
+    flex-direction: row;
+  }
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .admin-page .admin-heading h2 {
+  color: #91baff;
+}
+
+:root[data-theme="dark"] .admin-page .admin-spot,
+:root[data-theme="dark"] .admin-page .admin-filter:not(.active) {
+  background: #222e3c;
+  border-color: #3e4b5d;
+  color: #f0f4f8;
+}
+
+:root[data-theme="dark"] .admin-page .admin-spot-details a {
+  color: #91baff;
+}
+
+/* Pink mode */
+:root[data-theme="pink"] .admin-page .admin-heading h2 {
+  color: #b9577a;
+}
+
+:root[data-theme="pink"] .admin-page .admin-spot,
+:root[data-theme="pink"] .admin-page .admin-filter:not(.active) {
+  background: #fffafb;
+  border-color: #e8c3d0;
+  color: #4a2f3a;
+}
+
+:root[data-theme="pink"] .admin-page .admin-filter.active {
+  background: #b9577a;
+  border-color: #b9577a;
+}
