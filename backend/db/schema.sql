@@ -48,8 +48,9 @@ CREATE TABLE IF NOT EXISTS user_spots (
   longitude DECIMAL(11, 8) NOT NULL,
   price DECIMAL(8, 2) NOT NULL DEFAULT 0.00,
   hours VARCHAR(100) NOT NULL DEFAULT '',
-  status VARCHAR(20) NOT NULL DEFAULT 'pending',  -- 'pending' or 'approved'
-  reviewed_by INT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',  -- 'pending' (hidden, needs an admin) or 'approved'
+  flag_reason VARCHAR(500) NULL,                  -- why the automatic checks or user reports flagged it
+  reviewed_by INT NULL,                           -- NULL on an approved spot = approved automatically
   reviewed_at TIMESTAMP NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -58,6 +59,28 @@ CREATE TABLE IF NOT EXISTS user_spots (
 
   FOREIGN KEY (reviewed_by) REFERENCES users(id)
     ON DELETE SET NULL
+);
+
+-- =====================================================
+-- Spot Reports
+-- Users reporting a shared spot (POST /api/spots/:id/report).
+-- Enough reports hide the spot until an admin reviews it.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS spot_reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  spot_id INT NOT NULL,
+  user_id INT NOT NULL,
+  reason VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (spot_id) REFERENCES user_spots(id)
+    ON DELETE CASCADE,
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+  UNIQUE (spot_id, user_id)   -- one report per user per spot
 );
 
 -- =====================================================

@@ -113,8 +113,10 @@ function AdminPage({ user, onLoggedOut }) {
         <div className="admin-heading">
           <h2>Review Shared Spots</h2>
           <p>
-            Approve spots that look real. Delete spots that aren&apos;t actual parking
-            or that contain hate speech or abusive text.
+            Spots that pass the automatic checks go on the map without you. These are
+            the ones a person needs to look at: flagged by a check, or reported by
+            several users. The checks can be wrong, so read the reasons, then approve
+            spots that are real and clean, and delete fake or abusive ones.
           </p>
         </div>
 
@@ -144,7 +146,9 @@ function AdminPage({ user, onLoggedOut }) {
           <p>Loading spots...</p>
         ) : spots.length === 0 ? (
           <p className="admin-empty">
-            {filter === "pending" ? "Nothing waiting for review." : "No spots to show."}
+            {filter === "pending"
+              ? "Nothing needs a person right now. New spots that pass the checks go straight on the map."
+              : "No spots to show."}
           </p>
         ) : (
           <ul className="admin-spot-list">
@@ -154,9 +158,37 @@ function AdminPage({ user, onLoggedOut }) {
                   <div className="admin-spot-title">
                     <h3>{spot.name}</h3>
                     <span className={`admin-status ${spot.status}`}>
-                      {spot.status === "pending" ? "Needs review" : "Approved"}
+                      {spot.status === "pending"
+                        ? "Needs review"
+                        : spot.autoApproved ? "Auto-approved" : "Approved"}
                     </span>
                   </div>
+
+                  {spot.status === "pending" && (
+                    <div className="admin-flags">
+                      <strong>Why it needs review:</strong>
+                      {spot.flagReasons.length > 0 ? (
+                        <ul>
+                          {spot.flagReasons.map((reason) => <li key={reason}>{reason}</li>)}
+                        </ul>
+                      ) : (
+                        <p>Shared before the automatic checks were added.</p>
+                      )}
+                    </div>
+                  )}
+
+                  {spot.reports.length > 0 && (
+                    <div className="admin-reports">
+                      <strong>User reports ({spot.reports.length}):</strong>
+                      <ul>
+                        {spot.reports.map((report) => (
+                          <li key={`${report.reportedBy}-${report.reportedAt}`}>
+                            &ldquo;{report.reason}&rdquo; &mdash; {report.reportedBy}, {formatDate(report.reportedAt)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   <dl className="admin-spot-details">
                     <dt>Price</dt><dd>{formatPrice(spot.price)}</dd>

@@ -32,14 +32,40 @@ Then log out and back in. See **Admin Accounts** below for details.
 
 ## Admin Accounts
 
-Admins can review the parking spots users share (the **Admin** link in the
+Admins review the parking spots users share (the **Admin** link in the
 top bar, or `/admin`), approve real spots, and delete fake spots or ones
 with hate speech or abusive text.
+
+### What's automatic
+
+Every new spot is checked by the server when it is shared
+(`backend/services/spotModeration.js`):
+
+- **Offensive language** in the name or hours (including spellings like `sh1t`)
+- **Outside the Morgantown area**
+- **Possible duplicate**: another shared spot within 25 m
+- **No road or parking area** within 50 m on OpenStreetMap (if OpenStreetMap
+  can't be reached, the spot is flagged as "couldn't check")
+
+A spot that passes every check goes on the map right away (**Auto-approved**).
+A spot that fails one is **hidden and sent to the admin's Needs review queue**
+with the reasons. The checks can be wrong in both directions, so nothing is
+deleted or rejected automatically: an admin always makes the final call.
+Users can also **report** a spot from its map pop-up. When 3 different users
+report the same spot, it is hidden and goes back to the queue with their reasons.
+
+The one hard limit: each user can share at most 5 spots per day.
+
+To turn off the OpenStreetMap check (for example if the service is down for
+a long time), set `SPOT_ROAD_CHECK=off` in `backend/.env` or the App Service
+environment variables.
 
 ### Creating an admin account
 
 1. Existing database only: run `backend/db/migrations/001_admin_and_user_spots.sql`
-   once (it adds the `role` column and the `user_spots` table).
+   once (it adds the `role` column and the `user_spots` table), then
+   `backend/db/migrations/002_auto_moderation.sql` once (it adds the
+   `flag_reason` column and the `spot_reports` table).
 2. Register the account normally on the sign-up page.
 3. Promote it:
 
@@ -58,22 +84,28 @@ with hate speech or abusive text.
 3. Click **Admin** in the top bar (on the Main Page or User Profile), or go
    to `http://localhost:5173/admin`. Non-admin accounts are sent back to the
    main page.
-4. The page opens on **Needs review**, which lists every spot nobody has
-   approved yet. Each card shows the spot's name, price, hours, location,
-   who posted it (username and email), and when.
-5. Check each spot:
+4. The page opens on **Needs review**, which lists only the spots a person
+   needs to look at. Each card shows **why it needs review** (the checks it
+   failed), any **user reports**, and the spot's name, price, hours,
+   location, who posted it (username and email), and when.
+5. Check each spot. The automatic reasons are a starting point, not a
+   verdict: a real street name can look like a swear word, and a real spot
+   can be missing from OpenStreetMap.
    - Click **view map** to open the location on OpenStreetMap and confirm
      it is a real place someone could park.
    - Read the name and hours for hate speech, slurs, harassment, or other
      abusive text.
 6. Decide:
-   - **Approve**: the spot is real and the text is fine. It moves to the
-     **Approved** tab and records which admin approved it.
+   - **Approve**: the spot is real and the text is fine. It goes on the map,
+     moves to the **Approved** tab, records which admin approved it, and its
+     old reports are cleared.
    - **Delete**: the spot is fake, not a parking spot, or contains hate
      speech or abusive text. Confirm the pop-up; the spot is removed from
      the map for everyone. This cannot be undone.
 7. Use the **Approved** and **All** tabs to look back over earlier
-   decisions. An approved spot can still be deleted later if needed.
+   decisions. Spots the checks passed on their own are labeled
+   **Auto-approved**; it's worth skimming these now and then, since the
+   checks can miss things. An approved spot can still be deleted later.
 8. Log out when finished.
 
 ### Prerequisites
