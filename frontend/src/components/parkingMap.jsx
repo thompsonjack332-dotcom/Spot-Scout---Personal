@@ -6,9 +6,12 @@ import {
   Marker,
   Popup,
   CircleMarker,
+  LayersControl,
+  LayerGroup,
   useMap,
 } from "react-leaflet";
 import { parkingLots } from "../data/parkingLots";
+import { wvuPermitLots } from "../data/wvuParkingLots";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -71,15 +74,17 @@ function FlyToLot({ lot, markerRefs }) {
 // focus: [lat, lng] to fly to after a spot is added
 // searchResult: the place returned by the location search, if any
 // selectedLot: a lot clicked in the Nearest Parking list, if any
+// onSpotHidden(spotID): called when enough reports hide a spot until an admin reviews it
 
-function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null, visibleLots = parkingLots }) {
+function ParkingMap({ userSpots = [], focus = null, searchResult = null, selectedLot = null, visibleLots = parkingLots, onSpotHidden }) {
   // Lot markers by lot id, so a selected lot's popup can be opened
   const markerRefs = useRef({});
 
+// Report a shared spot (POST /api/spots/:id/report). After enough different
+// users report it, the server hides it until an admin reviews it.
 async function handleReport(spot) {
-console.log("Report button clicked!", spot.spotID);
-const reason = window.prompt(
-    `Why are you reporting "${spot.name}"?`
+  const reason = window.prompt(
+    `Why are you reporting "${spot.name}"? (for example: not a real spot, offensive text)`
   );
 
   if (reason === null) return;
@@ -89,29 +94,37 @@ const reason = window.prompt(
     return;
   }
 
-  if (reason.trim().length > 1000) {
-    window.alert("Report reasons must be 1000 characters or fewer.");
+  if (reason.trim().length > 500) {
+    window.alert("Report reasons must be 500 characters or fewer.");
     return;
   }
 
   try {
-    const response = await fetch("/api/reports", {
+    const response = await fetch(`/api/spots/${encodeURIComponent(spot.spotID)}/report`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       credentials: "same-origin",
-      body: JSON.stringify({
-        spotID: spot.spotID,
-        reason: reason.trim()
-      })
+      body: JSON.stringify({ reason: reason.trim() })
     });
 
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+      window.alert("Please log in to report a spot.");
+      return;
+    }
     if (!response.ok) {
-      throw new Error("Report submission failed");
+      // e.g. 409 "You have already reported this spot."
+      window.alert(data.error || "Could not submit report. Please try again.");
+      return;
     }
 
-    window.alert("Report submitted successfully!");
+    window.alert(data.message || "Thanks! Your report was sent to the admins.");
+    if (data.hidden) {
+      onSpotHidden?.(spot.spotID);
+    }
   } catch (error) {
     console.error(error);
     window.alert("Could not submit report. Please try again.");
@@ -153,10 +166,44 @@ const reason = window.prompt(
           <p>
             <strong>Permit:</strong> {lot.permitRequirement ?? "Not specified"}
           </p>
+          {lot.spaces != null && (
+            <p><strong>Spaces:</strong> {lot.spaces}</p>
+          )}
+          {lot.parkMobileZone && (
+            <p><strong>ParkMobile zone:</strong> {lot.parkMobileZone}</p>
+          )}
         </div>
       </Popup>
         </Marker>
       ))}
+
+      {/* WVU permit lots: grey dots, kept out of the Nearest Parking list
+          because most people can't park in them. The control in the top
+          right corner hides or shows them. */}
+      <LayersControl position="topright">
+        <LayersControl.Overlay checked name="WVU permit lots (permit required)">
+          <LayerGroup>
+            {wvuPermitLots.map((lot) => (
+              <CircleMarker
+                key={lot.key}
+                center={[lot.lat, lot.lng]}
+                radius={6}
+                pathOptions={{ color: "#4b5563", weight: 1, fillColor: "#9ca3af", fillOpacity: 0.85 }}
+              >
+                <Popup>
+                  <div>
+                    <h3>{lot.name}</h3>
+                    <p><strong>WVU parking permit required</strong> (not open to visitors)</p>
+                    {lot.hours && <p><strong>Hours:</strong> {lot.hours}</p>}
+                    {lot.spaces != null && <p><strong>Spaces:</strong> {lot.spaces}</p>}
+                    {lot.campus && <p><strong>Campus:</strong> {lot.campus}</p>}
+                  </div>
+                </Popup>
+              </CircleMarker>
+            ))}
+          </LayerGroup>
+        </LayersControl.Overlay>
+      </LayersControl>
 
       {/* Spots added by users through the Share a Spot form */}
       {userSpots.map((spot) => (

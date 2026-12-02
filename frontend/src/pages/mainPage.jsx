@@ -25,6 +25,7 @@ function MainPage({ onLogout, user, userPreferences }) {
     startAddSpot,
     submit,
     cancel,
+    removeSpot,
   } = useAddUserSpot({
     user: { ...user, userID: user?.id, savedLocations: user?.savedLocations ?? [] },
     officialSpots: parkingSpots,
@@ -140,6 +141,7 @@ setSelectedLot(null);
           <div className="map-placeholder">
               <ParkingMap
                 userSpots={userSpots}
+                onSpotHidden={removeSpot}
                 focus={focus}
                 searchResult={searchResult}
                 selectedLot={selectedLot}

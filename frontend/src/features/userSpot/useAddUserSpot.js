@@ -114,5 +114,10 @@ export function useAddUserSpot({ user, officialSpots }) {
     resolve(null);
   }, []);
 
-  return { isOpen, awaitingInput, notice, userSpots, focus, startAddSpot, submit, cancel };
+  // Take a spot off the map (it was hidden for review after being reported)
+  const removeSpot = useCallback((spotID) => {
+    setUserSpots((current) => current.filter((spot) => spot.spotID !== spotID));
+  }, []);
+
+  return { isOpen, awaitingInput, notice, userSpots, focus, startAddSpot, submit, cancel, removeSpot };
 }
