@@ -6,9 +6,12 @@ import {
   Marker,
   Popup,
   CircleMarker,
+  LayersControl,
+  LayerGroup,
   useMap,
 } from "react-leaflet";
 import { parkingLots } from "../data/parkingLots";
+import { wvuPermitLots } from "../data/wvuParkingLots";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -163,10 +166,44 @@ async function handleReport(spot) {
           <p>
             <strong>Permit:</strong> {lot.permitRequirement ?? "Not specified"}
           </p>
+          {lot.spaces != null && (
+            <p><strong>Spaces:</strong> {lot.spaces}</p>
+          )}
+          {lot.parkMobileZone && (
+            <p><strong>ParkMobile zone:</strong> {lot.parkMobileZone}</p>
+          )}
         </div>
       </Popup>
         </Marker>
       ))}
+
+      {/* WVU permit lots: grey dots, kept out of the Nearest Parking list
+          because most people can't park in them. The control in the top
+          right corner hides or shows them. */}
+      <LayersControl position="topright">
+        <LayersControl.Overlay checked name="WVU permit lots (permit required)">
+          <LayerGroup>
+            {wvuPermitLots.map((lot) => (
+              <CircleMarker
+                key={lot.key}
+                center={[lot.lat, lot.lng]}
+                radius={6}
+                pathOptions={{ color: "#4b5563", weight: 1, fillColor: "#9ca3af", fillOpacity: 0.85 }}
+              >
+                <Popup>
+                  <div>
+                    <h3>{lot.name}</h3>
+                    <p><strong>WVU parking permit required</strong> (not open to visitors)</p>
+                    {lot.hours && <p><strong>Hours:</strong> {lot.hours}</p>}
+                    {lot.spaces != null && <p><strong>Spaces:</strong> {lot.spaces}</p>}
+                    {lot.campus && <p><strong>Campus:</strong> {lot.campus}</p>}
+                  </div>
+                </Popup>
+              </CircleMarker>
+            ))}
+          </LayerGroup>
+        </LayersControl.Overlay>
+      </LayersControl>
 
       {/* Spots added by users through the Share a Spot form */}
       {userSpots.map((spot) => (

@@ -30,6 +30,28 @@ b) `npm run make-admin -- <username>`
 
 Then log out and back in. See **Admin Accounts** below for details.
 
+## Parking Data
+
+The official lots on the map come from two files in `frontend/src/data/`:
+
+- `parkingLots.js`: Morgantown Parking Authority garages and lots plus WVU
+  ST-2 and ST-5 (entered by hand), merged with the WVU hourly lots below.
+- `wvuParkingLots.js`: **generated, don't edit by hand.** WVU's hourly visitor
+  lots (ST-1 to ST-11 and the Coliseum) and about 90 permit lots (grey dots on
+  the map, which can be hidden with the control in the map's top-right corner).
+  Positions, space counts and ParkMobile zones come from WVU Transportation &
+  Parking's public campus parking map; names, prices and hours from
+  https://transportation.wvu.edu/parking.
+
+To refresh the WVU lots (for example when WVU publishes a new year's map),
+update the prices or map address in `backend/scripts/buildWvuParkingLots.js`
+if they changed, then run:
+
+```bash
+cd backend
+npm run build-parking-data
+```
+
 ## Admin Accounts
 
 Admins review the parking spots users share (the **Admin** link in the
