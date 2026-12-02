@@ -76,8 +76,10 @@ router.get('/', async (_req, res) => {
   try {
     const [rows] = await pool.execute(
       `SELECT id, user_id, name, latitude, longitude, price, hours, status, created_at
-       FROM user_spots ORDER BY created_at DESC`
-    );
+      FROM user_spots
+       WHERE status = 'approved'
+       ORDER BY created_at DESC`
+);
     res.json(rows.map(toSpotJson));
   } catch (error) {
     console.error('Error loading user spots:', error);
