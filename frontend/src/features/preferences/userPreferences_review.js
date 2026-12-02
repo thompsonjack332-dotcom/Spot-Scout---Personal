@@ -302,7 +302,12 @@ class ParkingSuggestionService {
             return null;
           }
         
-
+        // Skip lots that don't accept the student's permit type.
+        if (Array.isArray(lot.permitTypes) && !lot.permitTypes.some((type) =>typeof type === "string" && 
+        type.toLowerCase() === prefs.permitType.toLowerCase())) 
+        {
+          return null;
+        }
         // If one route lookup fails, skip that lot instead of
         // failing the whole search.
         let walkTime;

@@ -13,6 +13,8 @@
 
 import { UserSpot } from "./UserSpot.js";
 
+const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+
 // Distance in meters between two { lat, lng } points (haversine formula)
 function distanceMeters(a, b) {
   const R = 6371000;
@@ -62,10 +64,10 @@ async function geocodeAddress(address) {
 // Reply read:   { spotID } (also accepts { id } or { spot: { spotID | id } })
 async function createSpotOnServer({ name, location, price, hours, createdBy }) {
   try {
-    const response = await fetch("/api/spots", {
+    const response = await fetch($/api/spots, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      credentials: "same-origin", // send the session cookie so the server knows who is logged in
+      credentials: "include", // send the session cookie so the server knows who is logged in
       body: JSON.stringify({
         name,
         location,
@@ -111,7 +113,7 @@ function toUserSpot(raw) {
 // Accepts a plain array or { spots: [...] }.
 export async function fetchUserSpots() {
   try {
-    const response = await fetch("/api/spots", { headers: { Accept: "application/json" } });
+    const response = await fetch($/api/spots, { headers: { Accept: "application/json" } });
     if (!response.ok) return null;
 
     const data = await response.json();

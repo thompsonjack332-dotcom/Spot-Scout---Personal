@@ -54,11 +54,11 @@ jest.unstable_mockModule('../config/database.js', () => ({
         return [{ affectedRows: 1 }];
       }
       if (sql.startsWith('INSERT')) {
-        const [username, email, password_hash] = params;
+        const [username, email, password_hash, name, phone] = params;
         if (users.some((u) => u.username === username || u.email === email)) {
           throw Object.assign(new Error('Duplicate entry'), { code: 'ER_DUP_ENTRY' });
         }
-        users.push({ id: users.length + 1, username, email, password_hash, name: null, phone: null });
+        users.push({ id: users.length + 1, username, email, password_hash, name, phone});
         return [{ affectedRows: 1 }];
       }
     if (sql.startsWith('SELECT')) {
@@ -75,7 +75,12 @@ jest.unstable_mockModule('../config/database.js', () => ({
 // Import after mocking so the app gets the fake pool
 const { default: app } = await import('../app.js');
 
-const USER = { email: 'student@example.com', username: 'student', password: 'Password123!' };
+const USER = { 
+  email: 'student@example.com', 
+  username: 'student', 
+  password: 'Password123!',
+  name:'Sam Student',
+  phone: "304-555-0100" };
 
 // Log in and return the "token=..." part of the cookie
 async function loginAndGetCookie(username = USER.username, password = USER.password) {
@@ -121,7 +126,7 @@ describe('POST /auth/register', () => {
   test('returns 400 for a password shorter than 8 characters', async () => {
     const res = await request(app)
       .post('/auth/register')
-      .send({ email: 'short@example.com', username: 'short', password: 'abc' });
+      .send({ ...USER, email: 'short@example.com', username: 'short', password: 'abc' });
 
     expect(res.statusCode).toBe(400);
     expect(res.body.error).toBe('Password must be at least 8 characters');
@@ -183,7 +188,7 @@ describe('GET /auth/test', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({
       ok: true,
-      user: { id: 1, username: USER.username, email: USER.email, name: null, phone: null, isAdmin: false },
+      user: { id: 1, username: USER.username, email: USER.email, name: USER.name, phone: USER.phone, isAdmin: false },
     });
   });
 

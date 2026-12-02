@@ -8,7 +8,7 @@ import "./studentPreferences.css";
 import { useNavigate } from "react-router-dom";
 
 
-const API_URL = "http://localhost:5175";
+const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
 const DEFAULT_PERMIT_TYPES = [
   "standard",
