@@ -189,11 +189,26 @@ describe('POST /api/spots - automatic checks', () => {
     expect(spots[0].flag_reason).toMatch(/No road or parking area/);
   });
 
-  test('holds a spot for review when the map service is down, instead of approving it unchecked', async () => {
+  test('skips the road check when the map service is down, so clean spots are still approved', async () => {
     roadAnswer = 'down';
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
     await share();
+
+    expect(spots[0]).toMatchObject({ status: 'approved', flag_reason: null });
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/Road check skipped/));
+    warn.mockRestore();
+  });
+
+  test('still runs the other checks when the map service is down', async () => {
+    roadAnswer = 'down';
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await share({ ...GOOD_SPOT, name: 'sh1t parking' });
+
     expect(spots[0].status).toBe('pending');
-    expect(spots[0].flag_reason).toMatch(/Couldn't reach OpenStreetMap/);
+    expect(spots[0].flag_reason).toBe('Name or hours may contain offensive language');
+    warn.mockRestore();
   });
 
   test('lists every reason when several checks fail', async () => {

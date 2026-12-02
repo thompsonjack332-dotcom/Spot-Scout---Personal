@@ -119,7 +119,10 @@ export class UserSpot {
         if (coordinates) {
           break; // exit loop
         }
-        ui.showError('Could not find that address');
+        ui.showError(
+          'Could not find that address in the Morgantown area. Try the full name or a street address ' +
+          '(e.g. "Student Recreation Center").'
+        );
       } else {
         ui.showError('Please fill in all required fields');
       }

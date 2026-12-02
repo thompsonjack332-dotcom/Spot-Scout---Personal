@@ -44,8 +44,9 @@ Every new spot is checked by the server when it is shared
 - **Offensive language** in the name or hours (including spellings like `sh1t`)
 - **Outside the Morgantown area**
 - **Possible duplicate**: another shared spot within 25 m
-- **No road or parking area** within 50 m on OpenStreetMap (if OpenStreetMap
-  can't be reached, the spot is flagged as "couldn't check")
+- **No road or parking area** within 50 m on OpenStreetMap (the public
+  OpenStreetMap server is often busy; when it can't be reached, this one check
+  is skipped so clean spots aren't held up, and the other checks still run)
 
 A spot that passes every check goes on the map right away (**Auto-approved**).
 A spot that fails one is **hidden and sent to the admin's Needs review queue**
@@ -56,9 +57,12 @@ report the same spot, it is hidden and goes back to the queue with their reasons
 
 The one hard limit: each user can share at most 5 spots per day.
 
-To turn off the OpenStreetMap check (for example if the service is down for
-a long time), set `SPOT_ROAD_CHECK=off` in `backend/.env` or the App Service
-environment variables.
+The Share a Spot address search only finds places in the Morgantown area.
+Short names like "Rec center" may not be found; use the full name (e.g.
+"Student Recreation Center") or a street address.
+
+To turn off the OpenStreetMap road check completely, set `SPOT_ROAD_CHECK=off`
+in `backend/.env` or the App Service environment variables.
 
 ### Creating an admin account
 
