@@ -38,37 +38,38 @@ async function fetchSessionUser() {
   }
 }
 
+// Read one user's saved preferences from localStorage (null if none or unreadable).
+function loadSavedPreferences(userId) {
+  try {
+    const saved = localStorage.getItem(`parkingPreferences:${userId}`);
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+}
+
 function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [theme, setTheme] = useState(getSavedTheme); 
-  const [userPreferences, setUserPreferences] = useState(null);
+  // Preferences saved during this visit, by user id (overrides what is in localStorage)
+  const [savedThisVisit, setSavedThisVisit] = useState({});
 
-  // Load the logged-in user's saved preferences.
-useEffect(() => {
-  if (!user?.id) {
-    setUserPreferences(null);
-    return;
+  // Read the logged-in user's saved preferences (derived, not copied into state).
+  // (The React Compiler in this project handles the memoizing for us.)
+  const userPreferences = user?.id
+    ? (savedThisVisit[user.id] ?? loadSavedPreferences(user.id))
+    : null;
+
+  // Save preferences when the user clicks Save Preferences.
+  function saveUserPreferences(preferences) {
+    localStorage.setItem(
+      `parkingPreferences:${user.id}`,
+      JSON.stringify(preferences)
+    );
+    setSavedThisVisit((current) => ({ ...current, [user.id]: preferences }));
   }
 
-  const saved = localStorage.getItem(`parkingPreferences:${user.id}`);
-
-  try {
-    setUserPreferences(saved ? JSON.parse(saved) : null);
-  } catch {
-    setUserPreferences(null);
-  }
-}, [user?.id]);
-
-// Save preferences when the user clicks Save Preferences.
-function saveUserPreferences(preferences) {
-  localStorage.setItem(
-    `parkingPreferences:${user.id}`,
-    JSON.stringify(preferences)
-  );
-
-  setUserPreferences(preferences);
-}
   // Apply the theme to the whole app whenever it changes.
   useEffect(() => {
     applyTheme(theme);

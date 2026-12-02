@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { NavLink } from "react-router-dom";
 import ParkingMap from "../components/parkingMap.jsx";
 import { parkingSpots } from "../components/parkingSpots.js";
@@ -34,33 +34,33 @@ function MainPage({ onLogout, user, userPreferences }) {
   // Location search state
   const [searchText, setSearchText] = useState("");
   const [searchResult, setSearchResult] = useState(null);
-  const [nearestLots, setNearestLots] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchMessage, setSearchMessage] = useState("");
   const [selectedLot, setSelectedLot] = useState(null);
 
-  useEffect(() => {
-  if (!searchResult) {
-    return;
-  }
+  // Nearest lots are calculated from the search result and preferences,
+  // so there is no need to store them in state.
+  const nearestLots = useMemo(() => {
+    if (!searchResult) {
+      return [];
+    }
 
-  const matchingLots = userPreferences
-    ? filterLotsByWalkTime(
-        filterLotsByBudget(parkingLots, userPreferences.budget),
-        searchResult,
-        userPreferences.maxWalkTime
-      )
-    : parkingLots;
+    const matchingLots = userPreferences
+      ? filterLotsByWalkTime(
+          filterLotsByBudget(parkingLots, userPreferences.budget),
+          searchResult,
+          userPreferences.maxWalkTime
+        )
+      : parkingLots;
 
- setNearestLots(
-  findNearestLots(
-    searchResult,
-    matchingLots,
-    3,
-    userPreferences?.favoriteLots ?? []
-  )
-);
-}, [searchResult, userPreferences]);
+    return findNearestLots(
+      searchResult,
+      matchingLots,
+      3,
+      userPreferences?.favoriteLots ?? []
+    );
+  }, [searchResult, userPreferences]);
+
   async function handleSearch(event) {
     event.preventDefault();
 
