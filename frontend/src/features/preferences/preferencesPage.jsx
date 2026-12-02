@@ -29,7 +29,8 @@ export default function StudentPreferences({
 
   // Parents should pass a `key` tied to the student so this resets on change.
   
-  const [preferences] = useState(() => {
+  // setPreferences replaces the object when saved preferences load from the server.
+  const [preferences, setPreferences] = useState(() => {
     if (!student) return null;
 
     const prefs = new Preferences(
@@ -189,7 +190,8 @@ export default function StudentPreferences({
         );
       preferences.setPermitType(form.permitType);
 
-    const snapshot = updated.viewPreferences();
+    // The setters above changed `preferences` in place, so read the new values from it.
+    const snapshot = preferences.viewPreferences();
     const favoriteLotIds = snapshot.favoriteLots.map((lot) => lot.id);
 
     // Only numbered parking lots can be saved to MySQL.
@@ -220,7 +222,6 @@ export default function StudentPreferences({
     }
 
     // Update the page after saving succeeds.
-    setPreferences(updated);
     setForm(snapshot);
     setSuccess("Your parking preferences have been saved.");
   } catch (err) {
