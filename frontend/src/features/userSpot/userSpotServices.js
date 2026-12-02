@@ -26,9 +26,11 @@ function distanceMeters(a, b) {
 }
 
 // Turn an address into { lat, lng }, or null if it can't be found.
-// Uses OpenStreetMap's free Nominatim search, biased toward Morgantown.
-// To use openrouteservice through the backend instead, replace this one
-// function. Nothing else needs to change.
+// Uses OpenStreetMap's free Nominatim search, limited to the Morgantown area
+// (the same box the backend's "outside the Morgantown area" check uses).
+// Without the limit, a short name like "Rec center" matched places in other
+// states. To use openrouteservice through the backend instead, replace this
+// one function. Nothing else needs to change.
 async function geocodeAddress(address) {
   const url =
     "https://nominatim.openstreetmap.org/search?" +
@@ -37,7 +39,7 @@ async function geocodeAddress(address) {
       format: "json",
       limit: "1",
       viewbox: "-80.1,39.75,-79.8,39.5", // left, top, right, bottom
-      bounded: "0",
+      bounded: "1", // only return places inside the viewbox
     });
 
   try {

@@ -14,11 +14,13 @@
  *   - Morgantown area: the location must be in or around Morgantown.
  *   - Duplicate: no other shared spot within DUPLICATE_METERS.
  *   - Near a road: OpenStreetMap must show a road or parking area within
- *     ROAD_CHECK_METERS. If the map service can't be reached, the spot is
- *     flagged ("couldn't check") instead of being approved unchecked.
+ *     ROAD_CHECK_METERS. If the map service can't be reached, this check is
+ *     SKIPPED (and logged) rather than flagging the spot: the public server
+ *     is often over capacity, and flagging would send every clean spot to an
+ *     admin. The other checks still run, and users can still report fakes.
  *
  * Settings (environment variables, all optional):
- *   SPOT_ROAD_CHECK=off   skip the OpenStreetMap check (e.g. if the service is down for days)
+ *   SPOT_ROAD_CHECK=off   skip the OpenStreetMap check entirely
  *   OVERPASS_URL          a different OpenStreetMap Overpass server
  */
 import {
@@ -147,7 +149,8 @@ export async function reviewNewSpot(spot) {
     if (nearRoad === false) {
       reasons.push(`No road or parking area within ${ROAD_CHECK_METERS} m on OpenStreetMap`);
     } else if (nearRoad === null) {
-      reasons.push("Couldn't reach OpenStreetMap to check for a nearby road");
+      // Unknown is not a reason to hold the spot: see the note at the top of this file
+      console.warn(`Road check skipped for "${spot.name}": OpenStreetMap could not be reached`);
     }
   }
 
