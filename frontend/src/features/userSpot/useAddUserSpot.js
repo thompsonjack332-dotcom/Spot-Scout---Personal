@@ -72,11 +72,13 @@ export function useAddUserSpot({ user, officialSpots }) {
         showError: (text) => setNotice({ type: "error", text }),
         showAlert: (text) => setNotice({ type: "success", text }),
         showSpotOnHomeMap: (spot) => {
-          setUserSpots((current) =>
-            current.some((existing) => existing.spotID === spot.spotID) ? current : [...current, spot]
-          );
-          setFocus([spot.location.lat, spot.location.lng]);
-        },
+           if (spot.status !== "approved") return;
+
+             setUserSpots((current) =>
+               current.some((existing) => existing.spotID === spot.spotID) ? current : [...current, spot]
+            );
+             setFocus([spot.location.lat, spot.location.lng]);
+          },
       },
     });
 
