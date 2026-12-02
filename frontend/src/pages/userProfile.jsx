@@ -85,6 +85,17 @@ function UserProfile({ user, theme, onThemeChange, onLoggedOut }) {
             Preferences
           </NavLink>
 
+          {user?.isAdmin && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                `nav-item ${isActive ? "active" : ""}`
+              }
+            >
+              Admin
+            </NavLink>
+          )}
+
           {/* Signed-in user chip: same as the main page */}
           <div className="user-chip" title={`Logged in as ${user?.email ?? ""}`}>
             <span className="user-avatar" aria-hidden="true">

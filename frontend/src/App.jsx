@@ -11,6 +11,7 @@ import Register from "./pages/Register";
 import HomePage from "./pages/HomePage";
 import UserProfile from "./pages/userProfile";
 import StudentPreferences from "./features/preferences/preferencesPage";
+import AdminPage from "./pages/AdminPage";
 import { parkingLots } from "./data/parkingLots";
 import { getSavedTheme, applyTheme } from "./utils/theme";
 import { enableGlitter } from "./utils/glitter";
@@ -189,6 +190,18 @@ function saveUserPreferences(preferences) {
             />
             ) : (
               <Navigate to="/login" replace />
+            )
+          }
+        />
+
+        {/* Admin review of shared spots - admins only (the server checks too) */}
+        <Route
+          path="/admin"
+          element={
+            user?.isAdmin ? (
+              <AdminPage user={user} onLoggedOut={() => setUser(null)} />
+            ) : (
+              <Navigate to={authenticated ? "/home" : "/login"} replace />
             )
           }
         />

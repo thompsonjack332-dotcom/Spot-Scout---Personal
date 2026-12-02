@@ -139,12 +139,14 @@ router.get('/test', authMiddleware, async (req, res) => {
   try {
     // The JWT only holds id + username, so look up the email
    const [rows] = await pool.execute(
-       'SELECT id, username, email, name, phone FROM users WHERE id = ?',
+       'SELECT id, username, email, name, phone, role FROM users WHERE id = ?',
       [req.user.id]
 );
     const user = rows[0];
     if (!user) return res.status(401).json({ error: 'Account no longer exists' });
-    res.json({ ok: true, user: { id: user.id, username: user.username, email: user.email, name: user.name, phone: user.phone } });
+    // isAdmin only decides whether the frontend shows the Admin page link;
+    // the admin routes check the role again on the server (middleware/requireAdmin.js)
+    res.json({ ok: true, user: { id: user.id, username: user.username, email: user.email, name: user.name, phone: user.phone, isAdmin: user.role === 'admin' } });
   } catch (error) {
     console.error('Error loading session user:', error);
     res.status(500).json({ error: 'Failed to load user' });

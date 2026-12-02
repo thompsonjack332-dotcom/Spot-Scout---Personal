@@ -99,6 +99,9 @@ setSelectedLot(null);
           <NavLink to="/home" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>Main Page</NavLink>
           <NavLink to="/profile" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>User Profile</NavLink>
           <NavLink to="/preferences" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>Parking Preferences</NavLink>
+          {user?.isAdmin && (
+            <NavLink to="/admin" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>Admin</NavLink>
+          )}
           {/* Signed-in user chip: initial in a circle, email beside it */}
           <div className="user-chip" title={`Logged in as ${user?.email ?? ""}`}>
             <span className="user-avatar" aria-hidden="true">

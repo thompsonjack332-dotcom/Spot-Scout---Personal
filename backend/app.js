@@ -10,6 +10,8 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import preferencesRoutes from './routes/preferences.js';
+import userSpotsRoutes from './routes/userSpots.js';
+import adminRoutes from './routes/admin.js';
 
 const app = express();
 
@@ -47,6 +49,10 @@ app.use('/auth', authRoutes);
 
 // Routes for retrieving and saving user preferences.
 app.use('/api/preferences', preferencesRoutes);
+
+// Parking spots shared by users, and the admin pages that moderate them.
+app.use('/api/spots', userSpotsRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 404 for any route not matched above
 app.use((req, res) => {
