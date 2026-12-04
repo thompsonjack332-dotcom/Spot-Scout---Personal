@@ -17,8 +17,8 @@ describe('Preferences', () => {
   describe('constructor', () => {
     test('starts with default values', () => {
       expect(prefs.student).toBe('student1');
-      expect(prefs.budget).toBe(0);
-      expect(prefs.maxWalkTime).toBe(0);
+      expect(prefs.budget).toBeNull();
+      expect(prefs.maxWalkTime).toBeNull();
       expect(prefs.permitType).toBe('standard');
       expect(prefs.favoriteLots).toEqual([]);
     });
@@ -56,7 +56,7 @@ describe('Preferences', () => {
       expect(prefs.budget).toBe(0);
     });
 
-    test.each([-1, '5', NaN, Infinity, null])('rejects %p', (bad) => {
+    test.each([-1, '5', NaN, Infinity])('rejects %p', (bad) => {
       expect(() => prefs.setBudget(bad)).toThrow(InvalidPreferenceError);
     });
   });
@@ -144,8 +144,8 @@ describe('Preferences', () => {
 
       prefs.resetPreferences();
 
-      expect(prefs.budget).toBe(0);
-      expect(prefs.maxWalkTime).toBe(0);
+      expect(prefs.budget).toBeNull();
+      expect(prefs.maxWalkTime).toBeNull();
       expect(prefs.permitType).toBe('standard');
       expect(prefs.favoriteLots).toEqual([]);
     });
@@ -165,7 +165,7 @@ describe('Preferences', () => {
       expect(prefs.viewPreferences()).toEqual({
         student: 'student1',
         budget: 7,
-        maxWalkTime: 0,
+        maxWalkTime: null,
         permitType: 'standard',
         favoriteLots: [],
       });
@@ -200,10 +200,10 @@ describe('ParkingSuggestionService', () => {
 
   test('filters out lots that are too expensive, wrong permit, or too far', async () => {
     parkingProvider.getLotsNearDestination.mockResolvedValue([
-      { id: 1, pricePerDay: 5, permitTypes: ['standard'] },  // good
-      { id: 2, pricePerDay: 20, permitTypes: ['standard'] }, // too expensive
-      { id: 3, pricePerDay: 5, permitTypes: ['faculty'] },   // wrong permit
-      { id: 4, pricePerDay: 5, permitTypes: ['standard'] },  // too far
+      { id: 1, price: "$5/hour", permitTypes: ['standard'] },  // good
+      { id: 2, price: "$20/hour", permitTypes: ['standard'] }, // too expensive
+      { id: 3, price: "$5/hour", permitTypes: ['faculty'] },   // wrong permit
+      { id: 4, price: "$5/hour", permitTypes: ['standard'] },  // too far
     ]);
     walkTimes = { 1: 5, 2: 3, 3: 3, 4: 15 };
 
@@ -215,7 +215,7 @@ describe('ParkingSuggestionService', () => {
 
   test('permit matching ignores upper and lower case', async () => {
     parkingProvider.getLotsNearDestination.mockResolvedValue([
-      { id: 1, pricePerDay: 5, permitTypes: ['STANDARD'] },
+      { id: 1, price: "$5/hour", permitTypes: ['STANDARD'] },
     ]);
     walkTimes = { 1: 5 };
 
@@ -225,8 +225,8 @@ describe('ParkingSuggestionService', () => {
 
   test('sorts by walking time', async () => {
     parkingProvider.getLotsNearDestination.mockResolvedValue([
-      { id: 1, pricePerDay: 5 },
-      { id: 2, pricePerDay: 5 },
+      { id: 1, price: "$5/hour" },
+      { id: 2, price: "$5/hour" },
     ]);
     walkTimes = { 1: 8, 2: 3 };
 
@@ -237,8 +237,8 @@ describe('ParkingSuggestionService', () => {
   test('puts favorite lots first', async () => {
     prefs.addFavoriteLot({ id: 1, name: 'Lot 1' });
     parkingProvider.getLotsNearDestination.mockResolvedValue([
-      { id: 1, pricePerDay: 5 },
-      { id: 2, pricePerDay: 5 },
+      { id: 1, price: "$5/hour" },
+      { id: 2, price: "$5/hour" },
     ]);
     walkTimes = { 1: 8, 2: 3 };
 
@@ -248,8 +248,8 @@ describe('ParkingSuggestionService', () => {
 
   test('skips a lot whose route lookup fails', async () => {
     parkingProvider.getLotsNearDestination.mockResolvedValue([
-      { id: 1, pricePerDay: 5 },
-      { id: 2, pricePerDay: 5 },
+      { id: 1, price: "$5/hour" },
+      { id: 2, price: "$5/hour" },
     ]);
     routeProvider.getWalkingMinutes.mockImplementation(async (l) => {
       if (l.id === 1) throw new Error('route service down');

@@ -17,6 +17,9 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
+
+const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+
 // Leaflet guesses its marker image path from its CSS, which breaks once Vite
 // bundles the images, so the pins show as broken images in the built app.
 // Pointing it at the imported images fixes that.
@@ -100,12 +103,12 @@ async function handleReport(spot) {
   }
 
   try {
-    const response = await fetch(`/api/spots/${encodeURIComponent(spot.spotID)}/report`, {
+    const response = await fetch(`${API_URL}/api/spots/${encodeURIComponent(spot.spotID)}/report`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      credentials: "same-origin",
+      credentials: "include",
       body: JSON.stringify({ reason: reason.trim() })
     });
 
@@ -141,6 +144,7 @@ async function handleReport(spot) {
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        referrerPolicy="strict-origin-when-cross-origin"
       />
 
       <FlyTo target={focus} />
