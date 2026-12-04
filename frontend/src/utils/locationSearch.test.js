@@ -3,6 +3,7 @@ import {
   searchPlace,
   distanceInMiles,
   findNearestLots,
+  filterLotsByBudget,
 } from "./locationSearch";
 
 const lots = [
@@ -94,3 +95,42 @@ describe("searchPlace", () => {
     await expect(searchPlace("Mountainlair")).rejects.toThrow("503");
   });
 });
+
+describe("filterLotsByBudget - Loop Testing", () => {
+  const budget = 10;
+
+  it("SB-12: tests 0 iterations", () => {
+    const testLots = [];
+
+    expect(filterLotsByBudget(testLots, budget)).toEqual([]);
+  });
+
+  it("SB-04: tests 1 iteration", () => {
+    const testLots = [
+      { id: 1, price: "$5/hour" },
+    ];
+
+    expect(filterLotsByBudget(testLots, budget)).toHaveLength(1);
+  });
+
+  it("SB-05: tests 2 iterations", () => {
+    const testLots = [
+      { id: 1, price: "$5/hour" },
+      { id: 2, price: "$15/hour" },
+    ];
+
+    expect(filterLotsByBudget(testLots, budget)).toHaveLength(1);
+  });
+
+  it("SB-09: tests 4 iterations", () => {
+    const testLots = [
+      { id: 1, price: "$5/hour" },
+      { id: 2, price: "$15/hour" },
+      { id: 3, price: "$8/hour" },
+      { id: 4, price: "$20/hour" },
+    ];
+
+    expect(filterLotsByBudget(testLots, budget)).toHaveLength(2);
+  });
+});
+
