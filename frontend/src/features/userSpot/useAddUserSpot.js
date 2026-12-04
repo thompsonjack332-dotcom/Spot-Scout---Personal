@@ -72,11 +72,13 @@ export function useAddUserSpot({ user, officialSpots }) {
         showError: (text) => setNotice({ type: "error", text }),
         showAlert: (text) => setNotice({ type: "success", text }),
         showSpotOnHomeMap: (spot) => {
-          setUserSpots((current) =>
-            current.some((existing) => existing.spotID === spot.spotID) ? current : [...current, spot]
-          );
-          setFocus([spot.location.lat, spot.location.lng]);
-        },
+           if (spot.status !== "approved") return;
+
+             setUserSpots((current) =>
+               current.some((existing) => existing.spotID === spot.spotID) ? current : [...current, spot]
+            );
+             setFocus([spot.location.lat, spot.location.lng]);
+          },
       },
     });
 
@@ -112,5 +114,10 @@ export function useAddUserSpot({ user, officialSpots }) {
     resolve(null);
   }, []);
 
-  return { isOpen, awaitingInput, notice, userSpots, focus, startAddSpot, submit, cancel };
+  // Take a spot off the map (it was hidden for review after being reported)
+  const removeSpot = useCallback((spotID) => {
+    setUserSpots((current) => current.filter((spot) => spot.spotID !== spotID));
+  }, []);
+
+  return { isOpen, awaitingInput, notice, userSpots, focus, startAddSpot, submit, cancel, removeSpot };
 }
