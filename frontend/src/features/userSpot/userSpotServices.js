@@ -28,9 +28,11 @@ function distanceMeters(a, b) {
 }
 
 // Turn an address into { lat, lng }, or null if it can't be found.
-// Uses OpenStreetMap's free Nominatim search, biased toward Morgantown.
-// To use openrouteservice through the backend instead, replace this one
-// function. Nothing else needs to change.
+// Uses OpenStreetMap's free Nominatim search, limited to the Morgantown area
+// (the same box the backend's "outside the Morgantown area" check uses).
+// Without the limit, a short name like "Rec center" matched places in other
+// states. To use openrouteservice through the backend instead, replace this
+// one function. Nothing else needs to change.
 async function geocodeAddress(address) {
   const url =
     "https://nominatim.openstreetmap.org/search?" +
@@ -39,7 +41,7 @@ async function geocodeAddress(address) {
       format: "json",
       limit: "1",
       viewbox: "-80.1,39.75,-79.8,39.5", // left, top, right, bottom
-      bounded: "0",
+      bounded: "1", // only return places inside the viewbox
     });
 
   try {
@@ -58,10 +60,12 @@ async function geocodeAddress(address) {
 }
 
 // Send a new spot to the server (POST /api/spots).
-// Returns the new spot's ID, or null if saving fails.
+// Returns { spotID, status, message }, { error } when the server refuses it
+// (e.g. the daily limit), or null if the request fails.
 //
 // Body sent:    { name, location: { lat, lng }, price, hours, createdBy }
-// Reply read:   { spotID } (also accepts { id } or { spot: { spotID | id } })
+// Reply read:   { spotID, status: "approved" | "pending", message }
+//               (the ID is also accepted as { id } or { spot: { spotID | id } })
 async function createSpotOnServer({ name, location, price, hours, createdBy }) {
   try {
     const response = await fetch($/api/spots, {
@@ -77,13 +81,19 @@ async function createSpotOnServer({ name, location, price, hours, createdBy }) {
       }),
     });
 
+    const data = await response.json().catch(() => null);
+
     if (!response.ok) {
       console.error("Spot creation failed:", response.status);
-      return null;
+      // Pass on messages meant for the user (too many spots today, invalid details)
+      return response.status === 429 || response.status === 400
+        ? { error: data?.error ?? "Could not add spot" }
+        : null;
     }
 
-    const data = await response.json();
-    return data?.spotID ?? data?.id ?? data?.spot?.spotID ?? data?.spot?.id ?? null;
+    const spotID = data?.spotID ?? data?.id ?? data?.spot?.spotID ?? data?.spot?.id ?? null;
+    if (spotID == null) return null;
+    return { spotID, status: data?.status ?? "approved", message: data?.message ?? null };
   } catch (error) {
     console.error("Unable to create spot:", error);
     return null; // network error: addUserSpot shows "Could not add spot"

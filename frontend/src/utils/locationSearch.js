@@ -134,6 +134,6 @@ export function filterLotsByWalkTime(lots, destination, maxWalkTime) {
 }
 
 // Permit type is informational only and does not filter parking lots.
-export function filterLotsByPermit(lots, permitType) {
+export function filterLotsByPermit(lots) {
   return lots;
 }

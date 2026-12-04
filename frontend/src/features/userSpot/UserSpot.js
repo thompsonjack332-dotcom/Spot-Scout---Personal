@@ -33,7 +33,9 @@
  *       sendReport(report)                       -> Promise<boolean>   // stored for the owner's Reports view
  *     },
  *     savedLocations: {
- *       createSpot({ name, location, price, hours, createdBy }) -> Promise<number | null>  // new spotID
+ *       createSpot({ name, location, price, hours, createdBy })
+ *         -> Promise<{ spotID, status: 'approved' | 'pending', message } | { error } | number | null>
+ *            // 'pending' = flagged by the server's checks, hidden until an admin approves it
  *       saveSpot(user, spot)                     -> Promise<boolean>
  *     },
  *     ui: {                                      // hooks into the React components
@@ -117,7 +119,10 @@ export class UserSpot {
         if (coordinates) {
           break; // exit loop
         }
-        ui.showError('Could not find that address');
+        ui.showError(
+          'Could not find that address in the Morgantown area. Try the full name or a street address ' +
+          '(e.g. "Student Recreation Center").'
+        );
       } else {
         ui.showError('Please fill in all required fields');
       }
@@ -130,7 +135,8 @@ export class UserSpot {
     }
 
     // Send the new spot to the saved locations service, which assigns its ID
-    const newID = await savedLocations.createSpot({
+    // and runs the server's automatic checks on it
+    const created = await savedLocations.createSpot({
       name: input.name,
       location: coordinates,
       price: input.price,
@@ -138,12 +144,27 @@ export class UserSpot {
       createdBy: user,
     });
 
+    // createSpot returns { spotID, status, message } or { error }; a plain ID still works
+    const result = created !== null && typeof created === 'object' ? created : { spotID: created };
+
+    if (result.error) {
+      ui.showError(result.error); // e.g. the daily limit on shared spots
+      return null;
+    }
+
+    const newID = result.spotID;
     if (newID == null) {
       ui.showError('Could not add spot');
       return null;
     }
 
     const spot = new UserSpot(newID, input.name, coordinates, input.price, input.hours, user);
+
+    // Flagged by the automatic checks: it stays off the map until an admin approves it
+    if (result.status === 'pending') {
+      ui.showAlert(result.message ?? 'Thanks! Your spot will appear on the map after a quick review.');
+      return spot;
+    }
 
     ui.showAlert('Successfully added new user spot');
     user.savedLocations.push(spot);

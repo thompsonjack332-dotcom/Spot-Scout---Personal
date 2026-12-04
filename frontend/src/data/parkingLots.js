@@ -18,9 +18,14 @@
  * Coordinates identify parking facilities, not necessarily entrances.
  * Prices are informational and may change.
  * Hours describe access unless enforcement hours are specified.
+ *
+ * The rest of WVU's hourly lots (ids 8 and up) come from wvuParkingLots.js,
+ * which is generated from WVU's parking map. Lot ids are saved as users'
+ * favorites, so never renumber or reuse one.
  */
+import { wvuHourlyLots } from "./wvuParkingLots.js";
 
-export const parkingLots = [
+const handEnteredLots = [
   {
     id: 1,
     name: "Spruce Street Parking Garage",
@@ -80,6 +85,8 @@ export const parkingLots = [
     hours: "Enforced Mon–Fri, 6 AM–6 PM",
     type: "garage",
     permitRequirement: "No permit required for short-term paid parking; follow posted restrictions",
+    spaces: 249,
+    parkMobileZone: "5217",
   },
   {
     id: 7,
@@ -90,7 +97,11 @@ export const parkingLots = [
     hours: "Enforced Mon–Fri, 6 AM–6 PM",
     type: "surface lot",
     permitRequirement: "No permit required for short-term paid parking; follow posted restrictions",
+    spaces: 64,
+    parkMobileZone: "5211",
   },
 ];
+
+export const parkingLots = [...handEnteredLots, ...wvuHourlyLots];
 
 export default parkingLots;

@@ -2,6 +2,7 @@ const crypto = require("crypto");
 
 const MAX_ATTEMPTS = 5;
 const SESSION_LIFETIME = 30 * 60 * 1000;
+const LOCKOUT_DURATION = 15 * 60 * 1000;
 
 // Example user database (in memory)
 const users = new Map();
@@ -77,8 +78,15 @@ function AuthenticateUser(credentials) {
         return { valid: false, reason: "no such user" };
     }
 
-    if (user.failedAttempts >= MAX_ATTEMPTS) {
+    // Check whether the temporary lockout is still active
+    if (user.lockoutUntil > Date.now()) {
         return { valid: false, reason: "account locked" };
+    }
+
+    // Reset the account after the lockout expires
+    if (user.lockoutUntil !== 0) {
+        user.failedAttempts = 0;
+        user.lockoutUntil = 0;
     }
 
     if (!VerifyPasswordHash(
@@ -108,6 +116,7 @@ function CreateSession(userId) {
     for (const user of users.values()) {
         if (user.id === userId) {
             user.failedAttempts = 0;
+            user.lockoutUntil = 0;
             break;
         }
     }
@@ -189,6 +198,12 @@ function LogFailedAttempt(username, reason) {
 
         if (user !== null) {
             user.failedAttempts++;
+        
+              // Temporarily lock the account after five failures
+            if (user.failedAttempts >= MAX_ATTEMPTS) {
+                user.lockoutUntil =
+                    Date.now() + LOCKOUT_DURATION;
+            }
         }
     }
 }
@@ -269,7 +284,8 @@ function RegisterUser(username, password) {
         id: crypto.randomUUID(),
         username: username,
         passwordHash: `${salt}:${hash}`,
-        failedAttempts: 0
+        failedAttempts: 0,
+        lockoutUntil: 0
     };
 
     users.set(username, user);
