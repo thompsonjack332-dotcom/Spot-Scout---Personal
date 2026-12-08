@@ -7,6 +7,12 @@ Clay Bittner
 Nathan Dursa
 Adriana Bond
 
+## Running Not Locally
+1. Go to https://zealous-moss-0704cf20f.3.azurestaticapps.net/login
+2. Log in or create an account
+3. Enjoy
+
+
 
 ## Running Locally
 
