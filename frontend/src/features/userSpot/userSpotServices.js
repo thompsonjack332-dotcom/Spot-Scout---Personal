@@ -13,7 +13,8 @@
 
 import { UserSpot } from "./UserSpot.js";
 
-const API_URL = import.meta.env.VITE_BACKEND_API_URL;
+const API_URL = (import.meta.env.VITE_BACKEND_API_URL || "").replace(/\/+$/, "");
+const SPOTS_URL = `${API_URL}/api/spots`;
 
 // Distance in meters between two { lat, lng } points (haversine formula)
 function distanceMeters(a, b) {
@@ -68,7 +69,7 @@ async function geocodeAddress(address) {
 //               (the ID is also accepted as { id } or { spot: { spotID | id } })
 async function createSpotOnServer({ name, location, price, hours, createdBy }) {
   try {
-    const response = await fetch($/api/spots, {
+    const response = await fetch(SPOTS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       credentials: "include", // send the session cookie so the server knows who is logged in
@@ -123,15 +124,34 @@ function toUserSpot(raw) {
 // Accepts a plain array or { spots: [...] }.
 export async function fetchUserSpots() {
   try {
-    const response = await fetch($/api/spots, { headers: { Accept: "application/json" } });
-    if (!response.ok) return null;
+    const response = await fetch(SPOTS_URL, {
+      headers: {
+        Accept: "application/json"
+      },
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      console.error(
+        "Failed to load shared spots:",
+        response.status,
+        response.statusText,
+        response.url
+      );
+      return null;
+    }
 
     const data = await response.json();
     const list = Array.isArray(data) ? data : data?.spots;
-    if (!Array.isArray(list)) return null;
+
+    if (!Array.isArray(list)) {
+      console.error("Unexpected response format for shared spots:", data);
+      return null;
+    }
 
     return list.map(toUserSpot).filter(Boolean);
-  } catch {
+  } catch (error) {
+    console.error("Unable to fetch shared spots:", error);
     return null;
   }
 }
