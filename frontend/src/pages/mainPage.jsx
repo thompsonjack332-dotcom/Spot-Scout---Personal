@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import ParkingMap from "../components/parkingMap.jsx";
 import { parkingSpots } from "../components/parkingSpots.js";
@@ -8,11 +8,19 @@ import AddSpotModal from "../features/userSpot/AddSpotModal.jsx";
 import { useAddUserSpot } from "../features/userSpot/useAddUserSpot.js";
 import "./mainPage.css";
 import "./shareButton.css";
+import {fetchSavedLocations, saveLocation, removeSavedLocation} from "../features/savedLocations/savedLocationServices.js";
 
 // Placeholder account so the Share a Spot form can be tested before login
 // returns a real user. Once login is wired in, use that user instead.
 // The user needs a userID and a savedLocations array.
 
+function getLocationKey(lot) {
+  if (lot.isUserSpot) {
+    return `user:${lot.spotID}`;
+  }
+
+  return `official:${lot.id ?? lot.name}`;
+}
 
 function MainPage({ onLogout, user, userPreferences }) {
   // Add-a-spot logic (UserSpot.addUserSpot + modal form + map markers)
@@ -30,6 +38,65 @@ function MainPage({ onLogout, user, userPreferences }) {
     user: { ...user, userID: user?.id, savedLocations: user?.savedLocations ?? [] },
     officialSpots: parkingSpots,
   });
+
+  const [savedKeys, setSavedKeys] = useState([]);
+  const [savedLoading, setSavedLoading] = useState(true);
+  const [savedError, setSavedError] = useState("");
+  const [busyKey, setBusyKey] = useState(null);
+
+  // Load saved locations when the logged-in account changes.
+  useEffect(() => {
+    let cancelled = false;
+
+    setSavedKeys([]);
+    setSavedLoading(true);
+    setSavedError("");
+
+    fetchSavedLocations()
+      .then((keys) => {
+        if (!cancelled) setSavedKeys(keys);
+      })
+      .catch((error) => {
+        if (!cancelled) setSavedError(error.message);
+      })
+      .finally(() => {
+        if (!cancelled) setSavedLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  // Save or remove a parking spot.
+  async function toggleSavedLocation(lot) {
+    if (busyKey !== null || savedLoading) return;
+
+    const key = getLocationKey(lot);
+    const alreadySaved = savedKeys.includes(key);
+
+    setBusyKey(key);
+    setSavedError("");
+
+    try {
+      if (alreadySaved) {
+        await removeSavedLocation(key);
+        setSavedKeys((current) =>
+          current.filter((item) => item !== key)
+        );
+      } else {
+        await saveLocation(key);
+        setSavedKeys((current) =>
+          current.includes(key) ? current : [...current, key]
+        );
+      }
+    } catch (error) {
+      setSavedError(error.message);
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
 
 
   // Combine official parking lots with approved user-created spots
@@ -50,6 +117,12 @@ function MainPage({ onLogout, user, userPreferences }) {
 
     return [...parkingLots, ...sharedLots];
   }, [userSpots]);
+  
+  const savedLots = useMemo(() => {
+  return allParkingLots.filter((lot) =>
+    savedKeys.includes(getLocationKey(lot))
+  );
+}, [allParkingLots, savedKeys]);
 
   // Location search state
   const [searchText, setSearchText] = useState("");
@@ -209,46 +282,112 @@ setSelectedLot(null);
 
         <aside className="saved-panel">
           {searchResult && (
-            
-          <ul className="nearest-list">
-            {nearestLots.map((lot) => (
-              <li key={lot.id}>
-                <button
-                  type="button"
-                  className="nearest-item"
-                  onClick={() => setSelectedLot({ ...lot })}
-                >
-                  <strong>{lot.name}</strong>
+            <ul className="nearest-list">
+              {nearestLots.map((lot) => {
+                const key = getLocationKey(lot);
+                const isSaved = savedKeys.includes(key);
 
-                  {lot.isUserSpot && (
-                  <span>Added by a user</span>
-                  )}
+                return (
+                  <li key={lot.id}>
+                    <div className="nearest-result">
+                      <button
+                        type="button"
+                        className="nearest-item"
+                        onClick={() => setSelectedLot({ ...lot })}
+                      >
+                        <strong>{lot.name}</strong>
 
-                  <span>{lot.distance.toFixed(2)} mi away</span>
+                        {lot.isUserSpot && (
+                          <span>Added by a user</span>
+                        )}
 
-                  <span>
-                    {typeof lot.price === "number"
-                    ? lot.price === 0
-                      ? "Free"
-                      : `$${lot.price.toFixed(2)}/hour`
-                    : lot.price}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+                        <span>{lot.distance.toFixed(2)} mi away</span>
 
+                        <span>
+                          {typeof lot.price === "number"
+                            ? lot.price === 0
+                              ? "Free"
+                              : `$${lot.price.toFixed(2)}/hour`
+                            : lot.price}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="save-location-button"
+                        disabled={savedLoading || busyKey !== null}
+                        onClick={() => toggleSavedLocation(lot)}
+                        aria-label={
+                          isSaved
+                            ? `Remove ${lot.name} from saved locations`
+                            : `Save ${lot.name}`
+                        }
+                      >
+                        {isSaved ? "★ Saved" : "☆ Save"}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
 
+        
           <h2>Saved Locations</h2>
           <p className="saved-description">
-            Your saved parking spots will appear here.
+            Your bookmarked parking spots appear here.
           </p>
 
-          <div className="saved-placeholder">
-            <span className="saved-icon">☆</span>
-            <p>No saved locations yet</p>
-          </div>
+          {savedError && (
+            <p className="search-message" role="alert">
+              {savedError}
+            </p>
+          )}
+
+          {savedLoading ? (
+            <p className="saved-description">
+              Loading saved locations...
+            </p>
+          ) : savedLots.length > 0 ? (
+            <ul className="saved-location-list">
+              {savedLots.map((lot) => (
+                <li key={getLocationKey(lot)}>
+                  <div className="saved-location-row">
+                    <button
+                      type="button"
+                      className="nearest-item"
+                      onClick={() => setSelectedLot({ ...lot })}
+                    >
+                      <strong>{lot.name}</strong>
+
+                      {lot.isUserSpot && (
+                        <span>Added by a user</span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="save-location-button"
+                      onClick={() => toggleSavedLocation(lot)}
+                      disabled={savedLoading || busyKey !== null}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : !savedError && savedKeys.length === 0 ? (
+            <div className="saved-placeholder">
+              <span className="saved-icon">☆</span>
+              <p>No saved locations yet</p>
+            </div>
+          ) : (
+            <p className="saved-description">
+              Some saved locations are unavailable or still loading.
+            </p>
+          )}
+  
         </aside>
       </section>
 

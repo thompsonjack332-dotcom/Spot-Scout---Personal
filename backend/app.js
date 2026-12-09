@@ -5,6 +5,7 @@
  * error handlers. It does NOT start listening. server.js does that, and the
  * tests import this app directly so they can send requests without a server.
  */
+import savedLocationsRoutes from './routes/savedLocations.js';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -49,6 +50,8 @@ app.use('/auth', authRoutes);
 
 // Routes for retrieving and saving user preferences.
 app.use('/api/preferences', preferencesRoutes);
+
+app.use('/api/saved-locations', savedLocationsRoutes);
 
 // Parking spots shared by users, and the admin pages that moderate them.
 app.use('/api/spots', userSpotsRoutes);
