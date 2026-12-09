@@ -65,6 +65,25 @@ export function distanceInMiles(from, to) {
   return 2 * EARTH_RADIUS_MILES * Math.asin(Math.sqrt(a));
 }
 
+
+function getLotCoordinates(lot) {
+  if (lot.location) {
+    return lot.location;
+  }
+
+  if (Array.isArray(lot.position)) {
+    return {
+      lat: lot.position[0],
+      lng: lot.position[1]
+    };
+  }
+
+  return {
+    lat: lot.lat,
+    lng: lot.lng
+  };
+}
+
 // Return the closest lots to a point, each with an added distance field
 export function findNearestLots(point, lots, count = 3, favoriteLots = []) {
   const favoriteIds = new Set(
@@ -72,7 +91,16 @@ export function findNearestLots(point, lots, count = 3, favoriteLots = []) {
   );
 
   return lots
-    .map((lot) => ({ ...lot, distance: distanceInMiles(point, lot) }))
+    .map((lot) => {const coordinates = getLotCoordinates(lot);
+      return {
+        ...lot,
+        lat: Number(coordinates.lat),
+        lng: Number(coordinates.lng),
+        distance: distanceInMiles(point, coordinates)
+      };
+    })
+    .filter((lot) => Number.isFinite(lot.distance))
+
     .sort((a, b) => {
       const aFavorite = favoriteIds.has(a.id ?? a.name);
       const bFavorite = favoriteIds.has(b.id ?? b.name);
@@ -88,24 +116,38 @@ export function findNearestLots(point, lots, count = 3, favoriteLots = []) {
 // Return parking lots that meet the user's maximum hourly price.
 // Lots with unknown prices are excluded.
 export function filterLotsByBudget(lots, budget) {
-    if (budget == null) {
+  if (budget == null) {
     return lots;
   }
+
   return lots.filter((lot) => {
+    // User-created spots have numeric prices.
+    if (typeof lot.price === "number") {
+      return Number.isFinite(lot.price) &&
+             lot.price <= budget;
+    }
+
+    // Free official parking lots.
+    if (
+      typeof lot.price === "string" &&
+      lot.price.trim().toLowerCase() === "free"
+    ) {
+      return true;
+    }
+
     if (typeof lot.price !== "string") {
       return false;
     }
-  
-    // Extract all hourly rates listed for the parking lot.
-   
 
-    const rates = [...lot.price.matchAll(/\$(\d+(?:\.\d+)?)\/hour/g)];
+    // Official parking lots can have multiple hourly rates.
+    const rates = [
+      ...lot.price.matchAll(/\$(\d+(?:\.\d+)?)\/hour/g)
+    ];
 
     if (rates.length === 0) {
       return false;
     }
 
-    // Use the highest listed hourly rate.
     const highestRate = Math.max(
       ...rates.map((match) => Number(match[1]))
     );
@@ -123,15 +165,25 @@ export function filterLotsByBudget(lots, budget) {
 
 
 // Return lots within the user's estimated maximum walking time.
+
 export function filterLotsByWalkTime(lots, destination, maxWalkTime) {
-    if (maxWalkTime == null) {
+  if (maxWalkTime == null) {
     return lots;
   }
+
   return lots.filter((lot) => {
-    const walkingMinutes = estimatedWalkingMinutes(lot, destination);
-    return walkingMinutes <= maxWalkTime;
+    const coordinates = getLotCoordinates(lot);
+
+    const walkingMinutes = estimatedWalkingMinutes(
+      coordinates,
+      destination
+    );
+
+    return Number.isFinite(walkingMinutes) &&
+           walkingMinutes <= maxWalkTime;
   });
 }
+
 
 // Permit type is informational only and does not filter parking lots.
 export function filterLotsByPermit(lots) {

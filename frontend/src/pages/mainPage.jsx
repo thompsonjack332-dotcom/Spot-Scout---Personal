@@ -31,6 +31,26 @@ function MainPage({ onLogout, user, userPreferences }) {
     officialSpots: parkingSpots,
   });
 
+
+  // Combine official parking lots with approved user-created spots
+  // so both can appear in Nearest Parking search results.
+  const allParkingLots = useMemo(() => {
+    const sharedLots = userSpots.map((spot) => ({
+      id: `user-${spot.spotID}`,
+      spotID: spot.spotID,
+      name: spot.name,
+      location: spot.location,
+      position: [spot.location.lat, spot.location.lng],
+      lat: spot.location.lat,
+      lng: spot.location.lng,
+      price: spot.price,
+      hours: spot.hours,
+      isUserSpot: true,
+    }));
+
+    return [...parkingLots, ...sharedLots];
+  }, [userSpots]);
+
   // Location search state
   const [searchText, setSearchText] = useState("");
   const [searchResult, setSearchResult] = useState(null);
@@ -40,6 +60,9 @@ function MainPage({ onLogout, user, userPreferences }) {
 
   // Nearest lots are calculated from the search result and preferences,
   // so there is no need to store them in state.
+  
+  // Calculate nearest lots using both official parking lots
+  // and approved user-created spots.
   const nearestLots = useMemo(() => {
     if (!searchResult) {
       return [];
@@ -47,11 +70,14 @@ function MainPage({ onLogout, user, userPreferences }) {
 
     const matchingLots = userPreferences
       ? filterLotsByWalkTime(
-          filterLotsByBudget(parkingLots, userPreferences.budget),
+          filterLotsByBudget(
+            allParkingLots,
+            userPreferences.budget
+          ),
           searchResult,
           userPreferences.maxWalkTime
         )
-      : parkingLots;
+      : allParkingLots;
 
     return findNearestLots(
       searchResult,
@@ -59,7 +85,8 @@ function MainPage({ onLogout, user, userPreferences }) {
       3,
       userPreferences?.favoriteLots ?? []
     );
-  }, [searchResult, userPreferences]);
+  }, [searchResult, userPreferences, allParkingLots]);
+
 
   async function handleSearch(event) {
     event.preventDefault();
@@ -182,34 +209,35 @@ setSelectedLot(null);
 
         <aside className="saved-panel">
           {searchResult && (
-            <section className="nearest-lots">
-              <h2>Nearest Parking</h2>
-              <p className="saved-description">
-                Closest lots to {searchResult.name.split(",")[0]}
-              </p>
-              {nearestLots.length === 0 && (
-                <p className="saved-description">
-                  No parking lots match your current preferences.
-                </p>
-              )}
-              <ul className="nearest-list">
-                {nearestLots.map((lot) => (
-                  <li key={lot.id}>
-                    {/* Clicking a lot moves the map to it. A new object each click
-                        lets the map fly back even if the same lot is clicked again. */}
-                    <button
-                      type="button"
-                      className="nearest-item"
-                      onClick={() => setSelectedLot({ ...lot })}
-                    >
-                      <strong>{lot.name}</strong>
-                      <span>{lot.distance.toFixed(2)} mi away</span>
-                      <span>{lot.price}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            
+          <ul className="nearest-list">
+            {nearestLots.map((lot) => (
+              <li key={lot.id}>
+                <button
+                  type="button"
+                  className="nearest-item"
+                  onClick={() => setSelectedLot({ ...lot })}
+                >
+                  <strong>{lot.name}</strong>
+
+                  {lot.isUserSpot && (
+                  <span>Added by a user</span>
+                  )}
+
+                  <span>{lot.distance.toFixed(2)} mi away</span>
+
+                  <span>
+                    {typeof lot.price === "number"
+                    ? lot.price === 0
+                      ? "Free"
+                      : `$${lot.price.toFixed(2)}/hour`
+                    : lot.price}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
           )}
 
           <h2>Saved Locations</h2>
