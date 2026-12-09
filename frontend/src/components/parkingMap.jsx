@@ -57,6 +57,7 @@ function FlyToSearchResult({ searchResult }) {
 }
 
 // Moves the map to a lot picked from the Nearest Parking list and opens its popup
+
 function FlyToLot({ lot, markerRefs }) {
   const map = useMap();
 
@@ -65,13 +66,41 @@ function FlyToLot({ lot, markerRefs }) {
       return;
     }
 
-    // Wait for the fly animation to finish so the popup doesn't pull the map sideways
-    map.once("moveend", () => markerRefs.current[lot.id]?.openPopup());
-    map.flyTo([lot.lat, lot.lng], 17);
+    const lat = Number(lot.lat ?? lot.location?.lat);
+    const lng = Number(lot.lng ?? lot.location?.lng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return;
+    }
+
+    // Stop any previous map animation.
+    map.stop();
+
+    // Close the previous popup before moving.
+    map.closePopup();
+
+    // Open the selected spot's popup when movement finishes.
+    const openSelectedPopup = () => {
+      markerRefs.current[lot.id]?.openPopup();
+    };
+
+    map.once("moveend", openSelectedPopup);
+
+    // Move smoothly to the selected parking spot.
+    map.flyTo([lat, lng], 17, {
+      duration: 0.6,
+    });
+
+    // Remove the listener if another spot is selected
+    // before this animation finishes.
+    return () => {
+      map.off("moveend", openSelectedPopup);
+    };
   }, [lot, map, markerRefs]);
 
   return null;
 }
+
 
 // userSpots: spots added through the Share a Spot form (UserSpot objects)
 // focus: [lat, lng] to fly to after a spot is added
