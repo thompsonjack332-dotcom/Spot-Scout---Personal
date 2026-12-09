@@ -606,3 +606,56 @@ or bugs
   background: #b9577a;
   color: white;
 }
+
+/* Saved Locations */
+
+.nearest-result,
+.saved-location-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nearest-result .nearest-item,
+.saved-location-row .nearest-item {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.save-location-button {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border: 1px solid #2457a7;
+  border-radius: 6px;
+  background: transparent;
+  color: #2457a7;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.save-location-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.saved-location-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.saved-location-list li {
+  margin-bottom: 10px;
+}
+
+:root[data-theme="dark"] .save-location-button {
+  color: #91baff;
+  border-color: #91baff;
+}
+
+:root[data-theme="pink"] .save-location-button {
+  color: #b9577a;
+  border-color: #b9577a;
+}

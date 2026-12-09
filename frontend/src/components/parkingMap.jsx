@@ -211,7 +211,17 @@ async function handleReport(spot) {
 
       {/* Spots added by users through the Share a Spot form */}
       {userSpots.map((spot) => (
-        <Marker key={spot.spotID} position={[spot.location.lat, spot.location.lng]}>
+        <Marker key={spot.spotID}
+          position={[spot.location.lat, spot.location.lng]}
+          ref={(marker) => {const key = `user-${spot.spotID}`;
+          if (marker){
+            markerRefs.current[key] = marker; 
+          } 
+          else 
+          {
+            delete markerRefs.current[key];
+          }
+        }}>
 <Popup>
   <div>
     <strong>{spot.name}</strong>

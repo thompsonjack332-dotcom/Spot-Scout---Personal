@@ -142,3 +142,19 @@ CREATE TABLE IF NOT EXISTS preferences (
   FOREIGN KEY (user_id) REFERENCES users(id)
     ON DELETE CASCADE
 );
+-- =====================================================
+-- Saved Locations
+-- Account-specific bookmarks for official and user spots.
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS saved_locations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  spot_key VARCHAR(191) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY unique_saved_location (user_id, spot_key),
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+);
