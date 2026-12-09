@@ -51,7 +51,7 @@ function loadSavedPreferences(userId) {
 function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [theme, setTheme] = useState(getSavedTheme); 
+  const [theme, setTheme] = useState("light"); 
   // Preferences saved during this visit, by user id (overrides what is in localStorage)
   const [savedThisVisit, setSavedThisVisit] = useState({});
 
@@ -70,10 +70,20 @@ function App() {
     setSavedThisVisit((current) => ({ ...current, [user.id]: preferences }));
   }
 
-  // Apply the theme to the whole app whenever it changes.
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+  // Load the correct theme whenever the logged-in account changes.
+// If no user is logged in, use the default light theme.
+useEffect(() => {
+  const savedTheme = getSavedTheme(user?.id);
+
+  setTheme(savedTheme);
+  applyTheme(savedTheme, user?.id);
+}, [user?.id]);
+
+// Called when the user selects a different theme in their profile.
+function handleThemeChange(selectedTheme) {
+  setTheme(selectedTheme);
+  applyTheme(selectedTheme, user?.id);
+}
 
   // Pink mode only: glitter pops out wherever you click.
   useEffect(() => {
@@ -168,7 +178,7 @@ function App() {
               <UserProfile
                 user={user}
                 theme={theme}
-                onThemeChange={setTheme}
+                onThemeChange={handleThemeChange}
                 onLoggedOut={() => setUser(null)}
               />
             ) : (

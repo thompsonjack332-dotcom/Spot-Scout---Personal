@@ -1,24 +1,41 @@
-// Shared light/dark theme helpers.
-// The chosen theme is saved in localStorage so it survives page changes and reloads,
-// and is applied as data-theme on <html> so every page's CSS can react to it.
 
-const STORAGE_KEY = "spotscout-theme";
+// Shared light/dark/pink theme helpers.
+// Each account saves its own theme in localStorage.
+
 const THEMES = ["light", "dark", "pink"];
+const DEFAULT_THEME = "light";
 
-export function getSavedTheme() {
+// Give every account its own storage key.
+function getThemeKey(userId) {
+  return `spotscout-theme-${userId}`;
+}
+
+// Load the theme belonging to the logged-in account.
+export function getSavedTheme(userId) {
+  if (userId == null) return DEFAULT_THEME;
+
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return THEMES.includes(saved) ? saved : "light";
+    const saved = localStorage.getItem(getThemeKey(userId));
+    return THEMES.includes(saved) ? saved : DEFAULT_THEME;
   } catch {
-    return "light";
+    return DEFAULT_THEME;
   }
 }
 
-export function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+// Apply a theme and save it for the logged-in account.
+export function applyTheme(theme, userId) {
+  const selectedTheme = THEMES.includes(theme)
+    ? theme
+    : DEFAULT_THEME;
+
+  document.documentElement.dataset.theme = selectedTheme;
+
+  // Don't save a shared theme while logged out.
+  if (userId == null) return;
+
   try {
-    localStorage.setItem(STORAGE_KEY, theme);
+    localStorage.setItem(getThemeKey(userId), selectedTheme);
   } catch {
-    // Storage can be blocked (private mode); the theme still applies for this visit.
+    // Theme still applies even if storage is unavailable.
   }
 }
