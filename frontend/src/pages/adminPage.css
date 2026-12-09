@@ -241,3 +241,16 @@
   background: #b9577a;
   border-color: #b9577a;
 }
+
+/* Center the Admin page heading and description */
+.admin-page .admin-heading {
+  width: 100%;
+  text-align: center;
+}
+
+.admin-page .admin-heading p {
+  max-width: 800px;
+  margin: 12px auto 24px;
+  text-align: center;
+  line-height: 1.5;
+}
