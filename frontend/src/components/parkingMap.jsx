@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
-import L from "leaflet";
 import {
   MapContainer,
   TileLayer,
-  Marker,
   Popup,
   CircleMarker,
   LayersControl,
@@ -13,22 +11,18 @@ import {
 import { parkingLots } from "../data/parkingLots";
 import { wvuPermitLots } from "../data/wvuParkingLots";
 import "leaflet/dist/leaflet.css";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 
 const API_URL = import.meta.env.VITE_BACKEND_API_URL;
 
-// Leaflet guesses its marker image path from its CSS, which breaks once Vite
-// bundles the images, so the pins show as broken images in the built app.
-// Pointing it at the imported images fixes that.
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-});
+// Every place on the map is a dot; the colour says what kind of place it is.
+// Any new kind of place should get its own colour here.
+const DOT_STYLES = {
+  publicLot: { color: "#1e3a8a", weight: 2, fillColor: "#2563eb", fillOpacity: 0.9 },
+  userSpot: { color: "#166534", weight: 2, fillColor: "#22c55e", fillOpacity: 0.9 },
+  permitLot: { color: "#4b5563", weight: 1, fillColor: "#9ca3af", fillOpacity: 0.85 },
+  searchResult: { color: "#c0392b", fillColor: "#e74c3c", fillOpacity: 0.8 },
+};
 
 // Moves the map to a spot when one is added through the Share a Spot form
 function FlyTo({ target }) {
@@ -183,9 +177,11 @@ async function handleReport(spot) {
       {/* Official parking lots */}
       
         {visibleLots.map((lot) => (
-        <Marker
+        <CircleMarker
           key={lot.id}
-          position={[lot.lat, lot.lng]}
+          center={[lot.lat, lot.lng]}
+          radius={8}
+          pathOptions={DOT_STYLES.publicLot}
           ref={(marker) => {
             markerRefs.current[lot.id] = marker;
           }}
@@ -207,7 +203,7 @@ async function handleReport(spot) {
           )}
         </div>
       </Popup>
-        </Marker>
+        </CircleMarker>
       ))}
 
       {/* WVU permit lots: grey dots, kept out of the Nearest Parking list
@@ -221,7 +217,7 @@ async function handleReport(spot) {
                 key={lot.key}
                 center={[lot.lat, lot.lng]}
                 radius={6}
-                pathOptions={{ color: "#4b5563", weight: 1, fillColor: "#9ca3af", fillOpacity: 0.85 }}
+                pathOptions={DOT_STYLES.permitLot}
               >
                 <Popup>
                   <div>
@@ -240,8 +236,10 @@ async function handleReport(spot) {
 
       {/* Spots added by users through the Share a Spot form */}
       {userSpots.map((spot) => (
-        <Marker key={spot.spotID}
-          position={[spot.location.lat, spot.location.lng]}
+        <CircleMarker key={spot.spotID}
+          center={[spot.location.lat, spot.location.lng]}
+          radius={8}
+          pathOptions={DOT_STYLES.userSpot}
           ref={(marker) => {const key = `user-${spot.spotID}`;
           if (marker){
             markerRefs.current[key] = marker; 
@@ -275,15 +273,15 @@ async function handleReport(spot) {
     </button>
   </div>
 </Popup>
-        </Marker>
+        </CircleMarker>
       ))}
 
-      {/* A circle keeps the searched place visually separate from the parking lot pins */}
+      {/* A bigger red dot keeps the searched place visually separate from the parking dots */}
       {searchResult && (
         <CircleMarker
           center={[searchResult.lat, searchResult.lng]}
           radius={10}
-          pathOptions={{ color: "#c0392b", fillColor: "#e74c3c", fillOpacity: 0.8 }}
+          pathOptions={DOT_STYLES.searchResult}
         >
           <Popup>
             <strong>Searched location</strong>
